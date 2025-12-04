@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 学生在线考试系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .profile-container {
+            padding: 40px 0;
+        }
+        
+        .profile-header {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .profile-header h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .profile-header p {
+            color: #666;
+        }
+        
+        .profile-content {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .profile-sidebar {
+            width: 280px;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .profile-nav {
+            list-style: none;
+        }
+        
+        .profile-nav li {
+            margin-bottom: 10px;
+        }
+        
+        .profile-nav a {
+            display: block;
+            padding: 12px 16px;
+            color: #333;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .profile-nav a:hover,
+        .profile-nav a.active {
+            background-color: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .profile-main {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .profile-section {
+            margin-bottom: 30px;
+        }
+        
+        .profile-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .info-label {
+            width: 100px;
+            color: #666;
+        }
+        
+        .info-value {
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .btn-group {
+            margin-top: 20px;
+        }
+        
+        .btn-secondary {
+            background-color: #fff;
+            color: #333;
+            border: 1px solid #d9d9d9;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .exam-results-list {
+            list-style: none;
+        }
+        
+        .exam-result-item {
+            padding: 20px;
+            border: 1px solid #f0f0f0;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .exam-result-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .exam-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .exam-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .exam-score {
+            font-weight: 600;
+            color: #1890ff;
+        }
+        
+        .exam-result-info {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <h1>学生在线考试系统</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="exams.html">考试列表</a></li>
+                <li><a href="study.html">学习资源</a></li>
+                <li><a href="help.html">帮助中心</a></li>
+                <li><a id="login-link" href="login.html">登录/注册</a></li>
+            </ul>
+            <div id="user-info" class="user-info">
+                <span>欢迎，<span id="username"></span></span>
+                <button id="logout-btn">退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="container profile-container">
+        <div class="profile-header">
+            <h2>个人中心</h2>
+            <p>管理你的个人信息和考试记录</p>
+        </div>
+        
+        <div class="profile-content">
+            <div class="profile-sidebar">
+                <ul class="profile-nav">
+                    <li><a href="#" data-tab="info" class="active">基本信息</a></li>
+                    <li><a href="#" data-tab="edit">编辑资料</a></li>
+                    <li><a href="#" data-tab="password">修改密码</a></li>
+                    <li><a href="#" data-tab="exam-results">考试记录</a></li>
+                </ul>
+            </div>
+            
+            <div class="profile-main">
+                <!-- 基本信息标签页 -->
+                <div id="info-tab" class="tab-content active">
+                    <div class="profile-section">
+                        <h3>个人基本信息</h3>
+                        <div class="info-item">
+                            <div class="info-label">用户名：</div>
+                            <div class="info-value" id="info-username"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">学号：</div>
+                            <div class="info-value" id="info-student-id"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">邮箱：</div>
+                            <div class="info-value" id="info-email"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">注册时间：</div>
+                            <div class="info-value" id="info-created-at"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 编辑资料标签页 -->
+                <div id="edit-tab" class="tab-content">
+                    <div class="profile-section">
+                        <h3>编辑个人资料</h3>
+                        <form id="edit-profile-form">
+                            <div class="form-group">
+                                <label for="edit-username">用户名</label>
+                                <input type="text" id="edit-username" name="username" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-student-id">学号</label>
+                                <input type="text" id="edit-student-id" name="studentId" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-email">邮箱</label>
+                                <input type="email" id="edit-email" name="email" required>
+                            </div>
+                            <div class="btn-group">
+                                <button type="button" id="cancel-edit-btn" class="btn-secondary">取消</button>
+                                <button type="submit" class="btn-primary">保存修改</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- 修改密码标签页 -->
+                <div id="password-tab" class="tab-content">
+                    <div class="profile-section">
+                        <h3>修改密码</h3>
+                        <form id="change-password-form">
+                            <div class="form-group">
+                                <label for="current-password">当前密码</label>
+                                <input type="password" id="current-password" name="currentPassword" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="new-password">新密码</label>
+                                <input type="password" id="new-password" name="newPassword" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-password">确认新密码</label>
+                                <input type="password" id="confirm-password" name="confirmPassword" required>
+                            </div>
+                            <div class="btn-group">
+                                <button type="button" id="cancel-password-btn" class="btn-secondary">取消</button>
+                                <button type="submit" class="btn-primary">修改密码</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- 考试记录标签页 -->
+                <div id="exam-results-tab" class="tab-content">
+                    <div class="profile-section">
+                        <h3>考试记录</h3>
+                        <ul id="exam-results-list" class="exam-results-list">
+                            <!-- 考试记录将通过JavaScript动态加载 -->
+                            <div class="empty-message">正在加载考试记录...</div>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer style="margin-top: 40px; padding: 20px; background-color: #fff; text-align: center; color: #666;">
+        <div class="container">
+            <p>© 2025 学生在线考试系统. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

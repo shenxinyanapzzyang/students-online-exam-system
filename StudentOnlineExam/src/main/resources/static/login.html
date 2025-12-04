@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 学生在线考试系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <h1>学生在线考试系统</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="login.html" class="active">登录</a></li>
+                <li><a href="register.html">注册</a></li>
+                <li><a href="exams.html">我的考试</a></li>
+                <li><a href="study.html">学习资源</a></li>
+                <li><a href="help.html">帮助中心</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 登录表单区域 -->
+    <section class="login-section">
+        <div class="container">
+            <div class="login-container">
+                <h2>用户登录</h2>
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="login-username">用户名</label>
+                        <input type="text" id="login-username" name="username" required placeholder="请输入用户名">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">密码</label>
+                        <input type="password" id="login-password" name="password" required placeholder="请输入密码">
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="remember">
+                            记住我
+                        </label>
+                        <a href="forgot-password.html" class="forgot-password">忘记密码？</a>
+                    </div>
+                    <button type="submit" class="btn-primary">登录</button>
+                </form>
+                <div class="login-footer">
+                    <p>还没有账号？<a href="register.html">立即注册</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h3>学生在线考试系统</h3>
+                    <p>提供专业的在线考试解决方案</p>
+                </div>
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="index.html">首页</a></li>
+                        <li><a href="about.html">关于我们</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
+                        <li><a href="help.html">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h4>联系我们</h4>
+                    <p>邮箱：support@onlineexam.com</p>
+                    <p>电话：400-123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 学生在线考试系统. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

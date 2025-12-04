@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习资源 - 学生在线考试系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <h1>学生在线考试系统</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="login.html">登录</a></li>
+                <li><a href="register.html">注册</a></li>
+                <li><a href="exams.html">我的考试</a></li>
+                <li><a href="study.html" class="active">学习资源</a></li>
+                <li><a href="help.html">帮助中心</a></li>
+            </ul>
+            <div class="user-info" id="user-info" style="display: none;">
+                <span id="username"></span>
+                <button id="logout-btn">退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 学习资源区域 -->
+    <section class="study-section">
+        <div class="container">
+            <h2>学习资源</h2>
+            
+            <!-- 资源分类标签 -->
+            <div class="resource-tabs">
+                <button class="tab-btn active" data-tab="question-bank">题库练习</button>
+                <button class="tab-btn" data-tab="materials">学习资料</button>
+                <button class="tab-btn" data-tab="practice">模拟练习</button>
+            </div>
+
+            <!-- 题库练习内容 -->
+            <div class="tab-content active" id="question-bank">
+                <div class="subject-filters">
+                    <button class="subject-btn active">全部科目</button>
+                    <button class="subject-btn">高等数学</button>
+                    <button class="subject-btn">计算机基础</button>
+                    <button class="subject-btn">英语</button>
+                    <button class="subject-btn">数据结构</button>
+                    <button class="subject-btn">操作系统</button>
+                </div>
+                
+                <div class="question-categories">
+                    <div class="category-card">
+                        <h3>单选题</h3>
+                        <p>1000道题目</p>
+                        <div class="category-stats">
+                            <span>已练习: 120/1000</span>
+                        </div>
+                        <a href="practice.html?type=single" class="btn-secondary">开始练习</a>
+                    </div>
+                    
+                    <div class="category-card">
+                        <h3>多选题</h3>
+                        <p>800道题目</p>
+                        <div class="category-stats">
+                            <span>已练习: 85/800</span>
+                        </div>
+                        <a href="practice.html?type=multiple" class="btn-secondary">开始练习</a>
+                    </div>
+                    
+                    <div class="category-card">
+                        <h3>判断题</h3>
+                        <p>500道题目</p>
+                        <div class="category-stats">
+                            <span>已练习: 150/500</span>
+                        </div>
+                        <a href="practice.html?type=judgment" class="btn-secondary">开始练习</a>
+                    </div>
+                    
+                    <div class="category-card">
+                        <h3>填空题</h3>
+                        <p>600道题目</p>
+                        <div class="category-stats">
+                            <span>已练习: 60/600</span>
+                        </div>
+                        <a href="practice.html?type=blank" class="btn-secondary">开始练习</a>
+                    </div>
+                    
+                    <div class="category-card">
+                        <h3>简答题</h3>
+                        <p>300道题目</p>
+                        <div class="category-stats">
+                            <span>已练习: 20/300</span>
+                        </div>
+                        <a href="practice.html?type=essay" class="btn-secondary">开始练习</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学习资料内容 -->
+            <div class="tab-content" id="materials">
+                <div class="materials-grid">
+                    <div class="material-card">
+                        <div class="material-icon">📚</div>
+                        <h3>高等数学知识点总结</h3>
+                        <p class="material-desc">涵盖微积分、线性代数等核心知识点</p>
+                        <div class="material-meta">
+                            <span>2024-05-10</span>
+                            <span>PDF</span>
+                        </div>
+                        <a href="#" class="btn-secondary">下载</a>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon">📝</div>
+                        <h3>计算机基础复习资料</h3>
+                        <p class="material-desc">计算机组成原理、操作系统基础知识</p>
+                        <div class="material-meta">
+                            <span>2024-05-15</span>
+                            <span>PDF</span>
+                        </div>
+                        <a href="#" class="btn-secondary">下载</a>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon">📊</div>
+                        <h3>数据结构算法详解</h3>
+                        <p class="material-desc">常见数据结构与算法分析</p>
+                        <div class="material-meta">
+                            <span>2024-05-20</span>
+                            <span>PDF</span>
+                        </div>
+                        <a href="#" class="btn-secondary">下载</a>
+                    </div>
+                    
+                    <div class="material-card">
+                        <div class="material-icon">🎓</div>
+                        <h3>英语四级词汇手册</h3>
+                        <p class="material-desc">高频词汇与用法示例</p>
+                        <div class="material-meta">
+                            <span>2024-05-25</span>
+                            <span>PDF</span>
+                        </div>
+                        <a href="#" class="btn-secondary">下载</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模拟练习内容 -->
+            <div class="tab-content" id="practice">
+                <div class="practice-exams">
+                    <div class="practice-card">
+                        <h3>高等数学模拟考试</h3>
+                        <p>30道题目，限时120分钟</p>
+                        <div class="practice-meta">
+                            <span>难度：⭐⭐⭐</span>
+                            <span>上次练习：2024-06-01</span>
+                        </div>
+                        <a href="mock-exam.html?id=1" class="btn-primary">开始模拟</a>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>计算机基础模拟考试</h3>
+                        <p>50道题目，限时90分钟</p>
+                        <div class="practice-meta">
+                            <span>难度：⭐⭐</span>
+                            <span>上次练习：未练习</span>
+                        </div>
+                        <a href="mock-exam.html?id=2" class="btn-primary">开始模拟</a>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>综合知识测试</h3>
+                        <p>100道题目，限时150分钟</p>
+                        <div class="practice-meta">
+                            <span>难度：⭐⭐⭐⭐</span>
+                            <span>上次练习：2024-05-28</span>
+                        </div>
+                        <a href="mock-exam.html?id=3" class="btn-primary">开始模拟</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h3>学生在线考试系统</h3>
+                    <p>提供专业的在线考试解决方案</p>
+                </div>
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="index.html">首页</a></li>
+                        <li><a href="about.html">关于我们</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
+                        <li><a href="help.html">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h4>联系我们</h4>
+                    <p>邮箱：support@onlineexam.com</p>
+                    <p>电话：400-123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 学生在线考试系统. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/study.js"></script>
+</body>
+</html>

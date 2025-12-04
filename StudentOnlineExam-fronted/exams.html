@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的考试 - 学生在线考试系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <h1>学生在线考试系统</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="login.html">登录</a></li>
+                <li><a href="register.html">注册</a></li>
+                <li><a href="exams.html" class="active">我的考试</a></li>
+                <li><a href="study.html">学习资源</a></li>
+                <li><a href="help.html">帮助中心</a></li>
+            </ul>
+            <div class="user-info" id="user-info" style="display: none;">
+                <span id="username"></span>
+                <button id="logout-btn">退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 考试列表区域 -->
+    <section class="exams-section">
+        <div class="container">
+            <h2>我的考试</h2>
+            
+            <!-- 考试状态筛选 -->
+            <div class="exam-filters">
+                <button class="filter-btn active" data-status="all">全部考试</button>
+                <button class="filter-btn" data-status="upcoming">即将开始</button>
+                <button class="filter-btn" data-status="ongoing">进行中</button>
+                <button class="filter-btn" data-status="completed">已完成</button>
+            </div>
+
+            <!-- 考试列表 -->
+            <div class="exam-list">
+                <!-- 即将开始的考试 -->
+                <div class="exam-card upcoming">
+                    <div class="exam-header">
+                        <h3>高等数学期中考试</h3>
+                        <span class="exam-status upcoming">即将开始</span>
+                    </div>
+                    <div class="exam-details">
+                        <p><strong>时间：</strong>2024-06-15 09:00-11:00</p>
+                        <p><strong>时长：</strong>120分钟</p>
+                        <p><strong>题数：</strong>20道</p>
+                        <p><strong>分值：</strong>100分</p>
+                    </div>
+                    <div class="exam-actions">
+                        <button class="btn-secondary disabled" disabled>未开始</button>
+                    </div>
+                </div>
+
+                <!-- 进行中的考试 -->
+                <div class="exam-card ongoing">
+                    <div class="exam-header">
+                        <h3>计算机基础考试</h3>
+                        <span class="exam-status ongoing">进行中</span>
+                    </div>
+                    <div class="exam-details">
+                        <p><strong>时间：</strong>2024-06-10 14:00-16:00</p>
+                        <p><strong>时长：</strong>120分钟</p>
+                        <p><strong>题数：</strong>50道</p>
+                        <p><strong>分值：</strong>100分</p>
+                        <p class="countdown"><strong>剩余时间：</strong><span id="countdown-1">01:30:45</span></p>
+                    </div>
+                    <div class="exam-actions">
+                        <a href="take-exam.html?id=101" class="btn-primary">进入考试</a>
+                    </div>
+                </div>
+
+                <!-- 已完成的考试 -->
+                <div class="exam-card completed">
+                    <div class="exam-header">
+                        <h3>英语四级模拟考试</h3>
+                        <span class="exam-status completed">已完成</span>
+                    </div>
+                    <div class="exam-details">
+                        <p><strong>时间：</strong>2024-06-05 10:00-12:00</p>
+                        <p><strong>时长：</strong>120分钟</p>
+                        <p><strong>题数：</strong>100道</p>
+                        <p><strong>分值：</strong>100分</p>
+                        <p><strong>成绩：</strong><span class="score">85分</span></p>
+                    </div>
+                    <div class="exam-actions">
+                        <a href="exam-result.html?id=201" class="btn-secondary">查看结果</a>
+                    </div>
+                </div>
+
+                <!-- 更多考试示例 -->
+                <div class="exam-card upcoming">
+                    <div class="exam-header">
+                        <h3>数据结构期末考试</h3>
+                        <span class="exam-status upcoming">即将开始</span>
+                    </div>
+                    <div class="exam-details">
+                        <p><strong>时间：</strong>2024-06-20 14:00-16:30</p>
+                        <p><strong>时长：</strong>150分钟</p>
+                        <p><strong>题数：</strong>25道</p>
+                        <p><strong>分值：</strong>100分</p>
+                    </div>
+                    <div class="exam-actions">
+                        <button class="btn-secondary disabled" disabled>未开始</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h3>学生在线考试系统</h3>
+                    <p>提供专业的在线考试解决方案</p>
+                </div>
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="index.html">首页</a></li>
+                        <li><a href="about.html">关于我们</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
+                        <li><a href="help.html">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h4>联系我们</h4>
+                    <p>邮箱：support@onlineexam.com</p>
+                    <p>电话：400-123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 学生在线考试系统. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/exams.js"></script>
+</body>
+</html>

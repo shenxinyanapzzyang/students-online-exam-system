@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线考试 - 学生在线考试系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="exam-body">
+    <!-- 考试头部信息 -->
+    <header class="exam-header">
+        <div class="container">
+            <div class="exam-title">
+                <h2>计算机基础考试</h2>
+                <span class="exam-status">进行中</span>
+            </div>
+            <div class="exam-info">
+                <div class="exam-meta">
+                    <span><strong>考试时长：</strong>120分钟</span>
+                    <span><strong>总分：</strong>100分</span>
+                </div>
+                <div class="exam-timer">
+                    <strong>剩余时间：</strong>
+                    <span id="exam-timer" class="timer">01:59:50</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 考试主体内容 -->
+    <section class="exam-section">
+        <div class="container">
+            <div class="exam-container">
+                <!-- 左侧题目导航 -->
+                <div class="exam-sidebar">
+                    <div class="question-nav">
+                        <h3>题目导航</h3>
+                        <div class="question-numbers">
+                            <button class="question-btn active" data-question="1">1</button>
+                            <button class="question-btn" data-question="2">2</button>
+                            <button class="question-btn" data-question="3">3</button>
+                            <button class="question-btn" data-question="4">4</button>
+                            <button class="question-btn" data-question="5">5</button>
+                            <button class="question-btn" data-question="6">6</button>
+                            <button class="question-btn" data-question="7">7</button>
+                            <button class="question-btn" data-question="8">8</button>
+                            <button class="question-btn" data-question="9">9</button>
+                            <button class="question-btn" data-question="10">10</button>
+                            <button class="question-btn" data-question="11">11</button>
+                            <button class="question-btn" data-question="12">12</button>
+                            <button class="question-btn" data-question="13">13</button>
+                            <button class="question-btn" data-question="14">14</button>
+                            <button class="question-btn" data-question="15">15</button>
+                            <button class="question-btn" data-question="16">16</button>
+                            <button class="question-btn" data-question="17">17</button>
+                            <button class="question-btn" data-question="18">18</button>
+                            <button class="question-btn" data-question="19">19</button>
+                            <button class="question-btn" data-question="20">20</button>
+                            <button class="question-btn" data-question="21">21</button>
+                            <button class="question-btn" data-question="22">22</button>
+                            <button class="question-btn" data-question="23">23</button>
+                            <button class="question-btn" data-question="24">24</button>
+                            <button class="question-btn" data-question="25">25</button>
+                            <button class="question-btn" data-question="26">26</button>
+                            <button class="question-btn" data-question="27">27</button>
+                            <button class="question-btn" data-question="28">28</button>
+                            <button class="question-btn" data-question="29">29</button>
+                            <button class="question-btn" data-question="30">30</button>
+                        </div>
+                        <div class="question-legend">
+                            <div class="legend-item">
+                                <span class="legend-color active"></span>
+                                <span>当前题目</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color answered"></span>
+                                <span>已答</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color unanswered"></span>
+                                <span>未答</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color marked"></span>
+                                <span>标记</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧题目内容 -->
+                <div class="exam-content">
+                    <form id="exam-form">
+                        <!-- 题目1 -->
+                        <div class="question-item active" data-question="1">
+                            <div class="question-header">
+                                <span class="question-number">1.</span>
+                                <span class="question-type">单选题</span>
+                                <span class="question-score">(5分)</span>
+                                <button type="button" class="mark-btn" title="标记此题">⭐</button>
+                            </div>
+                            <div class="question-body">
+                                <p>计算机网络中，通常使用的通信协议是：</p>
+                                <div class="options">
+                                    <label class="option">
+                                        <input type="radio" name="q1" value="A">
+                                        <span>A. TCP/IP</span>
+                                    </label>
+                                    <label class="option">
+                                        <input type="radio" name="q1" value="B">
+                                        <span>B. HTTP</span>
+                                    </label>
+                                    <label class="option">
+                                        <input type="radio" name="q1" value="C">
+                                        <span>C. FTP</span>
+                                    </label>
+                                    <label class="option">
+                                        <input type="radio" name="q1" value="D">
+                                        <span>D. SMTP</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 题目2 -->
+                        <div class="question-item" data-question="2">
+                            <div class="question-header">
+                                <span class="question-number">2.</span>
+                                <span class="question-type">多选题</span>
+                                <span class="question-score">(10分)</span>
+                                <button type="button" class="mark-btn" title="标记此题">⭐</button>
+                            </div>
+                            <div class="question-body">
+                                <p>以下哪些属于操作系统的基本功能？（多选）</p>
+                                <div class="options">
+                                    <label class="option">
+                                        <input type="checkbox" name="q2" value="A">
+                                        <span>A. 进程管理</span>
+                                    </label>
+                                    <label class="option">
+                                        <input type="checkbox" name="q2" value="B">
+                                        <span>B. 内存管理</span>
+                                    </label>
+                                    <label class="option">
+                                        <input type="checkbox" name="q2" value="C">
+                                        <span>C. 设备管理</span>
+                                    </label>
+                                    <label class="option">
+                                        <input type="checkbox" name="q2" value="D">
+                                        <span>D. 文件管理</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 题目3 -->
+                        <div class="question-item" data-question="3">
+                            <div class="question-header">
+                                <span class="question-number">3.</span>
+                                <span class="question-type">判断题</span>
+                                <span class="question-score">(2分)</span>
+                                <button type="button" class="mark-btn" title="标记此题">⭐</button>
+                            </div>
+                            <div class="question-body">
+                                <p>CPU的主频越高，计算机的性能越好。</p>
+                                <div class="options">
+                                    <label class="option">
+                                        <input type="radio" name="q3" value="true">
+                                        <span>正确</span>
+                                    </label>
+                                    <label class="option">
+                                        <input type="radio" name="q3" value="false">
+                                        <span>错误</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 题目4 -->
+                        <div class="question-item" data-question="4">
+                            <div class="question-header">
+                                <span class="question-number">4.</span>
+                                <span class="question-type">填空题</span>
+                                <span class="question-score">(8分)</span>
+                                <button type="button" class="mark-btn" title="标记此题">⭐</button>
+                            </div>
+                            <div class="question-body">
+                                <p>计算机系统由__________和__________两大部分组成。</p>
+                                <div class="fill-blanks">
+                                    <input type="text" name="q4_1" placeholder="请输入第一个答案" class="blank-input">
+                                    <input type="text" name="q4_2" placeholder="请输入第二个答案" class="blank-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 题目5 -->
+                        <div class="question-item" data-question="5">
+                            <div class="question-header">
+                                <span class="question-number">5.</span>
+                                <span class="question-type">简答题</span>
+                                <span class="question-score">(15分)</span>
+                                <button type="button" class="mark-btn" title="标记此题">⭐</button>
+                            </div>
+                            <div class="question-body">
+                                <p>简述计算机病毒的特点及防范措施。</p>
+                                <textarea name="q5" rows="6" placeholder="请在此输入您的答案..." class="essay-input"></textarea>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- 题目导航按钮 -->
+                    <div class="question-navigation">
+                        <button class="btn-secondary" id="prev-question">上一题</button>
+                        <button class="btn-secondary" id="next-question">下一题</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 考试底部操作栏 -->
+    <footer class="exam-footer">
+        <div class="container">
+            <div class="exam-actions">
+                <button class="btn-warning" id="submit-exam">提交答卷</button>
+                <button class="btn-info" id="save-exam">保存答案</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 提交确认弹窗 -->
+    <div class="modal" id="submit-modal">
+        <div class="modal-content">
+            <h3>确认提交</h3>
+            <p>您确定要提交答卷吗？提交后将无法再次修改答案。</p>
+            <div class="modal-actions">
+                <button class="btn-secondary" id="cancel-submit">取消</button>
+                <button class="btn-primary" id="confirm-submit">确认提交</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/exam.js"></script>
+</body>
+</html>
