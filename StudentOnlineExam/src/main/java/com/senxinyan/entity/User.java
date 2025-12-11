@@ -6,6 +6,10 @@ import java.util.Date;
 @Entity
 @Table(name = "users")
 public class User {
+    public enum Role {
+        STUDENT, TEACHER
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -19,8 +23,15 @@ public class User {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    @Column(name = "student_id", nullable = false, unique = true, length = 20)
+    @Column(name = "student_id", unique = true, length = 20)
     private String studentId;
+
+    @Column(name = "teacher_id", unique = true, length = 20)
+    private String teacherId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role = Role.STUDENT;
 
     @Column(name = "created_at", nullable = false)
     private Date createdAt;
@@ -72,6 +83,22 @@ public class User {
 
     public void setStudentId(String studentId) {
         this.studentId = studentId;
+    }
+
+    public String getTeacherId() {
+        return teacherId;
+    }
+
+    public void setTeacherId(String teacherId) {
+        this.teacherId = teacherId;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 
     public Date getCreatedAt() {

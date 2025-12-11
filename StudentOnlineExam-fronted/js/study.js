@@ -1,5 +1,51 @@
 // 学习资源相关JavaScript
 
+// 从API获取学习资料
+async function fetchMaterials() {
+    try {
+        const response = await apiRequest('/materials');
+        renderMaterials(response.data || []);
+    } catch (error) {
+        console.error('获取学习资料失败:', error);
+        showToast('获取学习资料失败', 'error');
+    }
+}
+
+// 渲染学习资料
+function renderMaterials(materials) {
+    const materialsContainer = document.getElementById('materials-content');
+    if (!materialsContainer) return;
+    
+    // 清空现有内容
+    materialsContainer.innerHTML = '';
+    
+    materials.forEach(material => {
+        const materialCard = createMaterialCard(material);
+        materialsContainer.appendChild(materialCard);
+    });
+    
+    // 初始化材料下载功能
+    handleMaterialDownload();
+}
+
+// 创建学习资料卡片
+function createMaterialCard(material) {
+    const card = document.createElement('div');
+    card.className = 'material-card';
+    
+    card.innerHTML = `
+        <h3>${material.title}</h3>
+        <p>${material.description}</p>
+        <div class="material-info">
+            <span class="material-type">${material.type}</span>
+            <span class="material-size">${material.fileSize}</span>
+        </div>
+        <a href="#" class="btn-secondary">下载</a>
+    `;
+    
+    return card;
+}
+
 // 处理标签页切换
 function handleTabs() {
     const tabButtons = document.querySelectorAll('.tab-btn');
@@ -195,13 +241,15 @@ function showLearningProgress() {
 }
 
 // 页面加载完成后初始化
-function initStudy() {
+async function initStudy() {
     handleTabs();
     handleSubjectFilter();
     addCardHoverEffects();
-    handleMaterialDownload();
     handlePracticeStart();
     showLearningProgress();
+    
+    // 从API获取学习资料
+    await fetchMaterials();
 }
 
 // 导出函数
@@ -209,5 +257,7 @@ export { initStudy };
 
 // 如果是直接在浏览器中运行，自动初始化
 if (typeof window !== 'undefined') {
-    window.addEventListener('DOMContentLoaded', initStudy);
+    window.addEventListener('DOMContentLoaded', async () => {
+        await initStudy();
+    });
 }

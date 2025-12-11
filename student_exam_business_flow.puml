@@ -1,0 +1,110 @@
+@startuml 学生在线考试系统业务流程图
+
+' 设置流程图样式
+skinparam backgroundColor #F0F8FF
+skinparam titleFontSize 16
+skinparam actorFontSize 14
+skinparam activityFontSize 13
+skinparam arrowFontSize 12
+skinparam activity {
+    BackgroundColor #E6F3FF
+    BorderColor #4682B4
+    RoundCorner 10
+}
+
+skinparam note {
+    BackgroundColor #FFF8DC
+    BorderColor #D2B48C
+    FontColor #333333
+}
+
+' 定义参与者
+actor 学生 as Student
+actor 教师/管理员 as Teacher
+entity 系统 as System
+
+' 主流程：学生考试流程
+start
+Student -> System: 访问系统
+System -> Student: 显示登录界面
+
+Student -> System: 输入账号密码
+System -> System: 验证身份
+
+if (身份验证成功?) then (是)
+    System -> Student: 显示系统首页
+    
+    Student -> System: 进入考试列表
+    System -> Student: 显示可参与考试
+    
+    Student -> System: 选择考试
+    System -> System: 检查考试状态
+    
+    if (考试可参与?) then (是)
+        System -> Student: 显示考试详情
+        Student -> System: 确认开始考试
+        System -> System: 记录开始时间
+        System -> Student: 进入考试答题界面
+        
+        note right: 考试过程中系统自动计时
+        
+        repeat
+            Student -> System: 作答题目
+            System -> System: 保存答案
+            Student -> System: 切换题目
+        repeat while (未完成所有题目且时间未到?)
+        
+        if (时间到?) then (是)
+            System -> System: 自动提交答卷
+        else (否)
+            Student -> System: 主动提交答卷
+        endif
+        
+        System -> System: 计算考试成绩
+        System -> Student: 显示考试结果
+        System -> System: 保存考试记录
+        
+    else (否)
+        System -> Student: 显示考试不可参与提示
+    endif
+    
+else (否)
+    System -> Student: 显示登录失败提示
+endif
+
+Student -> System: 退出系统
+end
+
+' 教师管理流程
+newpage 教师管理业务流程
+
+start
+Teacher -> System: 登录系统
+System -> System: 验证管理员身份
+
+if (身份验证成功?) then (是)
+    System -> Teacher: 显示管理界面
+    
+    Teacher -> System: 进入考试管理
+    
+    repeat
+        Teacher -> System: 创建/编辑考试
+        System -> System: 保存考试信息
+        Teacher -> System: 管理考试题目
+        System -> System: 保存题目信息
+    repeat while (需要继续管理考试?)
+    
+    Teacher -> System: 查看考试成绩
+    System -> Teacher: 显示学生成绩列表
+    
+    Teacher -> System: 分析考试数据
+    System -> Teacher: 显示统计分析结果
+    
+else (否)
+    System -> Teacher: 显示登录失败提示
+endif
+
+Teacher -> System: 退出系统
+end
+
+@enduml

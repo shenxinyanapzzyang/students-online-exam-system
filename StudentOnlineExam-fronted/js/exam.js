@@ -2,12 +2,135 @@
 
 // 考试状态和数据
 let examState = {
+    examId: null,
+    examName: '',
     timeRemaining: 120, // 考试剩余时间（分钟）
     currentQuestion: 1,
-    totalQuestions: 30,
+    totalQuestions: 0,
+    questions: [], // 存储从API获取的题目
     answers: {}, // 存储用户答案
-    questionStatus: {} // 存储题目状态：未答、已答、标记
+    questionStatus: {} // 存储题目状态：unanswered, answered, marked
 };
+
+// 获取URL参数
+function getUrlParams() {
+    const params = {};
+    const queryString = window.location.search.substring(1);
+    const pairs = queryString.split('&');
+    pairs.forEach(pair => {
+        const [key, value] = pair.split('=');
+        params[decodeURIComponent(key)] = decodeURIComponent(value);
+    });
+    return params;
+}
+
+// 生成模拟考试数据
+function generateMockExamData() {
+    return {
+        id: 1,
+        title: 'Java基础考试',
+        description: '测试Java基础知识掌握程度',
+        durationMinutes: 90,
+        totalScore: 100,
+        questions: [
+            {
+                id: 1,
+                content: 'Java中，哪个类是所有类的父类？',
+                type: 'SINGLE_CHOICE',
+                optionA: 'java.lang.Object',
+                optionB: 'java.lang.Class',
+                optionC: 'java.lang.String',
+                optionD: 'java.lang.System',
+                answer: 'A',
+                score: 5
+            },
+            {
+                id: 2,
+                content: '以下哪些是Java的基本数据类型？',
+                type: 'MULTIPLE_CHOICE',
+                optionA: 'int',
+                optionB: 'String',
+                optionC: 'boolean',
+                optionD: 'char',
+                answer: 'A,C,D',
+                score: 10
+            },
+            {
+                id: 3,
+                content: 'MySQL中，主键约束可以确保数据的唯一性。',
+                type: 'TRUE_FALSE',
+                optionA: 'true',
+                optionB: 'false',
+                answer: 'true',
+                score: 2
+            },
+            {
+                id: 4,
+                content: '进程的三种基本状态是__________、__________和__________。',
+                type: 'FILL_BLANK',
+                answer: '就绪、运行、阻塞',
+                score: 8
+            },
+            {
+                id: 5,
+                content: '简述Java中抽象类和接口的区别。',
+                type: 'ESSAY',
+                answer: '1. 抽象类可以有构造方法，接口没有；2. 抽象类可以有普通方法，接口方法默认是抽象的；3. 抽象类可以有成员变量，接口变量默认是public static final；4. 一个类只能继承一个抽象类，但可以实现多个接口。',
+                score: 15
+            }
+        ]
+    };
+}
+
+// 从API获取考试信息
+async function fetchExamInfo(examId) {
+    try {
+        console.log('开始获取考试信息...');
+        // 模拟API请求，使用模拟数据
+        const mockExam = generateMockExamData();
+        examState.examId = mockExam.id;
+        examState.examName = mockExam.title;
+        examState.timeRemaining = mockExam.durationMinutes;
+        
+        // 更新考试头部信息
+        document.querySelector('.exam-title h2').textContent = mockExam.title;
+        document.querySelector('.exam-meta span:nth-child(1)').textContent = `考试时长：${mockExam.durationMinutes}分钟`;
+        document.querySelector('.exam-meta span:nth-child(2)').textContent = `总分：${mockExam.totalScore}分`;
+        
+        // 更新考试状态
+        document.querySelector('.exam-status').textContent = '进行中';
+    } catch (error) {
+        console.error('获取考试信息失败:', error);
+        showToast('获取考试信息失败', 'error');
+        // 跳回考试列表页
+        setTimeout(() => {
+            window.location.href = 'exams.html';
+        }, 2000);
+    }
+}
+
+// 从API获取考试题目
+async function fetchExamQuestions(examId) {
+    try {
+        console.log('开始获取考试题目...');
+        // 模拟API请求，使用模拟数据
+        const mockExam = generateMockExamData();
+        examState.questions = mockExam.questions;
+        examState.totalQuestions = mockExam.questions.length;
+        
+        // 初始化题目状态
+        initQuestionStatus();
+        
+        // 生成题目导航
+        generateQuestionNavigation();
+        
+        // 进入第一题
+        goToQuestion(1);
+    } catch (error) {
+        console.error('获取考试题目失败:', error);
+        showToast('获取考试题目失败', 'error');
+    }
+}
 
 // 初始化题目状态
 function initQuestionStatus() {
@@ -49,11 +172,11 @@ function startExamTimer() {
 
 // 生成题目导航
 function generateQuestionNavigation() {
-    const navigationContainer = document.getElementById('question-navigation');
-    if (!navigationContainer) return;
+    const questionNumbersContainer = document.querySelector('.question-numbers');
+    if (!questionNumbersContainer) return;
     
     // 清空现有内容
-    navigationContainer.innerHTML = '';
+    questionNumbersContainer.innerHTML = '';
     
     // 生成题目按钮
     for (let i = 1; i <= examState.totalQuestions; i++) {
@@ -67,7 +190,7 @@ function generateQuestionNavigation() {
             goToQuestion(i);
         });
         
-        navigationContainer.appendChild(questionButton);
+        questionNumbersContainer.appendChild(questionButton);
     }
 }
 
@@ -78,92 +201,235 @@ function goToQuestion(questionNumber) {
     
     // 更新UI高亮当前题目按钮
     document.querySelectorAll('.question-btn').forEach(btn => {
-        btn.classList.remove('current');
+        btn.classList.remove('active');
         const btnNumber = parseInt(btn.getAttribute('data-question'));
         if (btnNumber === questionNumber) {
-            btn.classList.add('current');
+            btn.classList.add('active');
         }
     });
     
-    // 这里实际应用中需要加载对应的题目内容
-    // 由于是演示，我们只更新题目标题和模拟内容切换
-    const questionTitle = document.getElementById('question-title');
-    const questionContent = document.getElementById('question-content');
-    
-    if (questionTitle && questionContent) {
-        questionTitle.textContent = `问题 ${questionNumber}`;
+    // 获取考试表单和题目容器
+    const examForm = document.getElementById('exam-form');
+    if (examForm) {
+        const question = examState.questions[questionNumber - 1];
+        
+        // 清空现有表单内容
+        examForm.innerHTML = '';
         
         // 模拟题目切换效果
-        questionContent.style.opacity = '0';
-        questionContent.style.transition = 'opacity 0.3s ease';
+        examForm.style.opacity = '0';
+        examForm.style.transition = 'opacity 0.3s ease';
         
         setTimeout(() => {
-            // 根据题目编号模拟不同类型的题目
-            const questionType = (questionNumber % 5) + 1; // 1-单选, 2-多选, 3-判断, 4-填空, 5-简答
+            // 创建题目元素
+            const questionItem = document.createElement('div');
+            questionItem.className = 'question-item active';
+            questionItem.setAttribute('data-question', questionNumber);
             
-            switch(questionType) {
-                case 1:
-                    questionContent.innerHTML = `
-                        <p>以下哪个选项不是JavaScript的基本数据类型？</p>
-                        <div class="answer-options">
-                            <label><input type="radio" name="q${questionNumber}" value="A"> A. String</label>
-                            <label><input type="radio" name="q${questionNumber}" value="B"> B. Number</label>
-                            <label><input type="radio" name="q${questionNumber}" value="C"> C. Array</label>
-                            <label><input type="radio" name="q${questionNumber}" value="D"> D. Boolean</label>
-                        </div>
+            // 题目头部
+            const questionHeader = document.createElement('div');
+            questionHeader.className = 'question-header';
+            questionHeader.innerHTML = `
+                <span class="question-number">${questionNumber}.</span>
+                <span class="question-type">${getQuestionTypeText(question.type)}</span>
+                <span class="question-score">(${question.score}分)</span>
+                <button type="button" class="mark-btn" id="mark-question" title="标记此题">标记此题</button>
+            `;
+            
+            // 题目内容
+            const questionBody = document.createElement('div');
+            questionBody.className = 'question-body';
+            
+            // 题目文本
+            const questionText = document.createElement('p');
+            questionText.textContent = question.content;
+            questionBody.appendChild(questionText);
+            
+            // 根据题目类型添加选项
+            switch(question.type) {
+                case 'SINGLE_CHOICE':
+                    const singleOptions = document.createElement('div');
+                    singleOptions.className = 'options';
+                    singleOptions.innerHTML = `
+                        <label class="option">
+                            <input type="radio" name="q${questionNumber}" value="A">
+                            <span>A. ${question.optionA}</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${questionNumber}" value="B">
+                            <span>B. ${question.optionB}</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${questionNumber}" value="C">
+                            <span>C. ${question.optionC}</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${questionNumber}" value="D">
+                            <span>D. ${question.optionD}</span>
+                        </label>
                     `;
+                    questionBody.appendChild(singleOptions);
                     break;
-                case 2:
-                    questionContent.innerHTML = `
-                        <p>以下哪些是CSS盒模型的组成部分？（多选）</p>
-                        <div class="answer-options">
-                            <label><input type="checkbox" name="q${questionNumber}" value="A"> A. Margin</label>
-                            <label><input type="checkbox" name="q${questionNumber}" value="B"> B. Padding</label>
-                            <label><input type="checkbox" name="q${questionNumber}" value="C"> C. Border</label>
-                            <label><input type="checkbox" name="q${questionNumber}" value="D"> D. Content</label>
-                        </div>
+                
+                case 'MULTIPLE_CHOICE':
+                    const multipleOptions = document.createElement('div');
+                    multipleOptions.className = 'options';
+                    multipleOptions.innerHTML = `
+                        <label class="option">
+                            <input type="checkbox" name="q${questionNumber}" value="A">
+                            <span>A. ${question.optionA}</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q${questionNumber}" value="B">
+                            <span>B. ${question.optionB}</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q${questionNumber}" value="C">
+                            <span>C. ${question.optionC}</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q${questionNumber}" value="D">
+                            <span>D. ${question.optionD}</span>
+                        </label>
                     `;
+                    questionBody.appendChild(multipleOptions);
                     break;
-                case 3:
-                    questionContent.innerHTML = `
-                        <p>HTML5是HTML的最新版本，且完全向后兼容。</p>
-                        <div class="answer-options">
-                            <label><input type="radio" name="q${questionNumber}" value="true"> 正确</label>
-                            <label><input type="radio" name="q${questionNumber}" value="false"> 错误</label>
-                        </div>
+                
+                case 'TRUE_FALSE':
+                    const tfOptions = document.createElement('div');
+                    tfOptions.className = 'options';
+                    tfOptions.innerHTML = `
+                        <label class="option">
+                            <input type="radio" name="q${questionNumber}" value="true">
+                            <span>正确</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${questionNumber}" value="false">
+                            <span>错误</span>
+                        </label>
                     `;
+                    questionBody.appendChild(tfOptions);
                     break;
-                case 4:
-                    questionContent.innerHTML = `
-                        <p>React中用于管理组件内部状态的钩子函数是 __________</p>
-                        <div class="answer-options">
-                            <input type="text" id="q${questionNumber}" class="fill-answer">
-                        </div>
+                
+                case 'FILL_BLANK':
+                    const blankInput = document.createElement('div');
+                    blankInput.className = 'fill-blanks';
+                    blankInput.innerHTML = `
+                        <input type="text" id="q${questionNumber}" class="blank-input" placeholder="请在此输入您的答案...">
                     `;
+                    questionBody.appendChild(blankInput);
                     break;
-                case 5:
-                    questionContent.innerHTML = `
-                        <p>请简要描述HTTP和HTTPS的主要区别。</p>
-                        <div class="answer-options">
-                            <textarea id="q${questionNumber}" class="essay-answer" rows="6"></textarea>
-                        </div>
-                    `;
+                
+                case 'ESSAY':
+                    const essayInput = document.createElement('textarea');
+                    essayInput.name = `q${questionNumber}`;
+                    essayInput.rows = 6;
+                    essayInput.className = 'essay-input';
+                    essayInput.placeholder = '请在此输入您的答案...';
+                    questionBody.appendChild(essayInput);
                     break;
             }
             
+            // 组装题目元素
+            questionItem.appendChild(questionHeader);
+            questionItem.appendChild(questionBody);
+            examForm.appendChild(questionItem);
+            
             // 恢复可见性
-            questionContent.style.opacity = '1';
+            examForm.style.opacity = '1';
             
             // 绑定答案变化事件
-            bindAnswerEvents(questionNumber, questionType);
+            bindAnswerEvents(questionNumber, getQuestionType(question.type));
             
             // 恢复之前的答案
-            restoreAnswer(questionNumber, questionType);
+            restoreAnswer(questionNumber, getQuestionType(question.type));
+            
+            // 绑定标记按钮事件
+            document.getElementById('mark-question').addEventListener('click', toggleMarkQuestion);
         }, 300);
     }
     
     // 更新上一题/下一题按钮状态
     updateNavigationButtons();
+}
+
+// 根据题目类型获取题目类型文本
+function getQuestionTypeText(type) {
+    const typeMap = {
+        'SINGLE_CHOICE': '单选题',
+        'MULTIPLE_CHOICE': '多选题',
+        'TRUE_FALSE': '判断题',
+        'FILL_BLANK': '填空题',
+        'ESSAY': '简答题'
+    };
+    return typeMap[type] || '单选题';
+}
+
+// 根据题目类型获取类型数字
+function getQuestionType(type) {
+    const typeMap = {
+        'SINGLE_CHOICE': 1,
+        'MULTIPLE_CHOICE': 2,
+        'TRUE_FALSE': 3,
+        'FILL_BLANK': 4,
+        'ESSAY': 5
+    };
+    return typeMap[type] || 1;
+}
+
+// 渲染题目内容
+function renderQuestionContent(question, questionNumber) {
+    const questionContent = document.getElementById('question-content');
+    if (!questionContent) return;
+    
+    let contentHTML = `<p>${question.content}</p>`;
+    
+    switch(question.type) {
+        case 'SINGLE_CHOICE':
+            contentHTML += `
+                <div class="answer-options">
+                    <label><input type="radio" name="q${questionNumber}" value="A"> A. ${question.optionA}</label>
+                    <label><input type="radio" name="q${questionNumber}" value="B"> B. ${question.optionB}</label>
+                    <label><input type="radio" name="q${questionNumber}" value="C"> C. ${question.optionC}</label>
+                    <label><input type="radio" name="q${questionNumber}" value="D"> D. ${question.optionD}</label>
+                </div>
+            `;
+            break;
+        case 'MULTIPLE_CHOICE':
+            contentHTML += `
+                <div class="answer-options">
+                    <label><input type="checkbox" name="q${questionNumber}" value="A"> A. ${question.optionA}</label>
+                    <label><input type="checkbox" name="q${questionNumber}" value="B"> B. ${question.optionB}</label>
+                    <label><input type="checkbox" name="q${questionNumber}" value="C"> C. ${question.optionC}</label>
+                    <label><input type="checkbox" name="q${questionNumber}" value="D"> D. ${question.optionD}</label>
+                </div>
+            `;
+            break;
+        case 'TRUE_FALSE':
+            contentHTML += `
+                <div class="answer-options">
+                    <label><input type="radio" name="q${questionNumber}" value="true"> 正确</label>
+                    <label><input type="radio" name="q${questionNumber}" value="false"> 错误</label>
+                </div>
+            `;
+            break;
+        case 'FILL_BLANK':
+            contentHTML += `
+                <div class="answer-options">
+                    <input type="text" id="q${questionNumber}" class="fill-answer">
+                </div>
+            `;
+            break;
+        case 'ESSAY':
+            contentHTML += `
+                <div class="answer-options">
+                    <textarea id="q${questionNumber}" class="essay-answer" rows="6"></textarea>
+                </div>
+            `;
+            break;
+    }
+    
+    questionContent.innerHTML = contentHTML;
 }
 
 // 绑定答案变化事件
@@ -295,8 +561,10 @@ function toggleMarkQuestion() {
 
 // 保存当前答案
 function saveCurrentAnswer() {
+    // 获取当前题目
+    const currentQuestion = examState.questions[examState.currentQuestion - 1];
     // 获取当前题目类型
-    const questionType = (examState.currentQuestion % 5) + 1;
+    const questionType = getQuestionType(currentQuestion.type);
     
     // 保存当前答案
     saveAnswer(examState.currentQuestion, questionType);
@@ -373,10 +641,10 @@ function confirmSubmitExam(isAutoSubmit = false) {
 }
 
 // 提交考试
-function submitExam() {
+async function submitExam() {
     // 收集所有答案
     const finalAnswers = {
-        examId: 'exam123', // 模拟考试ID
+        examId: examState.examId,
         userId: localStorage.getItem('username') || 'student1',
         answers: examState.answers,
         startTime: new Date().toISOString(),
@@ -393,14 +661,25 @@ function submitExam() {
     // 显示提交中提示
     showToast('正在提交答卷，请稍候...');
     
-    // 模拟网络请求延迟
-    setTimeout(() => {
-        console.log('提交答案:', finalAnswers);
+    try {
+        // 调用API提交考试答案
+        const result = await apiRequest('/exam-results', 'POST', finalAnswers);
         
-        // 跳转到考试结果页面（这里只是模拟，实际可能需要后端处理）
-        alert('答卷提交成功！');
-        window.location.href = 'exams.html';
-    }, 2000);
+        // 跳转到考试结果页面
+        showToast('答卷提交成功！', 'success');
+        setTimeout(() => {
+            window.location.href = 'exams.html';
+        }, 2000);
+    } catch (error) {
+        console.error('提交考试失败:', error);
+        showToast('提交考试失败，请稍后重试', 'error');
+        
+        // 恢复提交按钮状态
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = '提交答卷';
+        }
+    }
 }
 
 // 绑定事件
@@ -408,8 +687,7 @@ function bindEvents() {
     // 导航按钮事件
     document.getElementById('prev-question')?.addEventListener('click', goToPrevQuestion);
     document.getElementById('next-question')?.addEventListener('click', goToNextQuestion);
-    document.getElementById('mark-question')?.addEventListener('click', toggleMarkQuestion);
-    document.getElementById('save-answer')?.addEventListener('click', saveCurrentAnswer);
+    document.getElementById('save-exam')?.addEventListener('click', saveCurrentAnswer);
     document.getElementById('submit-exam')?.addEventListener('click', confirmSubmitExam);
     
     // 键盘快捷键
@@ -452,18 +730,28 @@ function bindEvents() {
 }
 
 // 页面加载完成后初始化
-function initExam() {
-    // 初始化题目状态
-    initQuestionStatus();
+async function initExam() {
+    // 获取URL参数中的examId
+    const params = getUrlParams();
+    const examId = params.examId;
     
-    // 生成题目导航
-    generateQuestionNavigation();
+    if (!examId) {
+        showToast('缺少考试ID', 'error');
+        // 跳回考试列表页
+        setTimeout(() => {
+            window.location.href = 'exams.html';
+        }, 2000);
+        return;
+    }
+    
+    // 从API获取考试信息
+    await fetchExamInfo(examId);
+    
+    // 从API获取考试题目
+    await fetchExamQuestions(examId);
     
     // 开始计时器
     const timerInterval = startExamTimer();
-    
-    // 进入第一题
-    goToQuestion(1);
     
     // 绑定事件
     bindEvents();
@@ -472,10 +760,7 @@ function initExam() {
     setInterval(saveCurrentAnswer, 60000); // 每分钟自动保存
 }
 
-// 导出函数
-export { initExam };
-
 // 如果是直接在浏览器中运行，自动初始化
-if (typeof window !== 'undefined') {
-    window.addEventListener('DOMContentLoaded', initExam);
-}
+window.addEventListener('DOMContentLoaded', async () => {
+    await initExam();
+});

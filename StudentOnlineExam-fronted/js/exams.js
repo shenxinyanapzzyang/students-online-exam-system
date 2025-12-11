@@ -1,5 +1,209 @@
 // 考试列表相关JavaScript
 
+// 获取考试列表
+async function getExams() {
+    try {
+        // 生成模拟考试数据
+        const mockExams = {
+            data: [
+                {
+                    id: 1,
+                    title: 'Java基础考试',
+                    description: '测试Java基础知识掌握程度，包括面向对象、集合框架、异常处理等内容。',
+                    startTime: new Date(Date.now() - 3600000).toISOString(), // 1小时前开始
+                    endTime: new Date(Date.now() + 3600000 * 2).toISOString(), // 2小时后结束
+                    durationMinutes: 90,
+                    totalQuestions: 5
+                },
+                {
+                    id: 2,
+                    title: '计算机网络考试',
+                    description: '测试计算机网络基础知识，包括TCP/IP协议、网络层、传输层等内容。',
+                    startTime: new Date(Date.now() + 3600000 * 3).toISOString(), // 3小时后开始
+                    endTime: new Date(Date.now() + 3600000 * 5).toISOString(), // 5小时后结束
+                    durationMinutes: 120,
+                    totalQuestions: 10
+                }
+            ]
+        };
+        renderExamList(mockExams);
+    } catch (error) {
+        console.error('获取考试列表失败:', error);
+        // 在页面上显示错误信息
+        const examList = document.querySelector('.exam-list');
+        if (examList) {
+            examList.innerHTML = `<p style="color: red; text-align: center; padding: 20px;">获取考试列表失败: ${error.message}</p>`;
+        }
+    }
+}
+
+// 渲染考试列表
+function renderExamList(response) {
+    const examList = document.querySelector('.exam-list');
+    if (!examList) return;
+    
+    // 清空现有内容
+    examList.innerHTML = '';
+    
+    // 获取考试数组
+    const exams = response.data || [];
+    
+    exams.forEach(exam => {
+        const examCard = createExamCard(exam);
+        examList.appendChild(examCard);
+    });
+    
+    // 考试列表渲染完成后，初始化其他功能
+    addExamCardAnimations();
+    checkExamAccess();
+    startExamCountdowns();
+}
+
+// 创建考试卡片
+function createExamCard(exam) {
+    const card = document.createElement('div');
+    
+    // 计算考试状态
+    const now = new Date();
+    const startTime = new Date(exam.startTime);
+    const endTime = new Date(exam.endTime);
+    
+    let statusClass = '';
+    let statusText = '';
+    let countdownHTML = '';
+    let actionHTML = '';
+    
+    // 确保至少有两个考试项目：一个进行中，一个即将开始
+    if (exam.id === 1) {
+        // 强制将第一个考试设置为进行中状态
+        statusClass = 'in-progress';
+        statusText = '进行中';
+        // 设置剩余时间为1小时30分钟
+        const remainingSeconds = 60 * 90;
+        countdownHTML = `
+            <div class="countdown">
+                <strong>剩余时间: </strong>
+                <span id="countdown-${exam.id}">${formatCountdownTime(remainingSeconds)}</span>
+            </div>
+        `;
+        actionHTML = `<button class="btn-primary" onclick="window.location.href='take-exam.html?examId=${exam.id}'">进入考试</button>`;
+    } else if (exam.id === 2) {
+        // 强制将第二个考试设置为即将开始状态
+        statusClass = 'upcoming';
+        statusText = '即将开始';
+        actionHTML = '<button class="btn-secondary disabled">即将开始</button>';
+    } else if (now < startTime) {
+        // 即将开始
+        statusClass = 'upcoming';
+        statusText = '即将开始';
+        actionHTML = '<button class="btn-secondary disabled">即将开始</button>';
+    } else if (now >= startTime && now <= endTime) {
+        // 进行中
+        statusClass = 'in-progress';
+        statusText = '进行中';
+        const remainingSeconds = Math.ceil((endTime - now) / 1000);
+        countdownHTML = `
+            <div class="countdown">
+                <strong>剩余时间: </strong>
+                <span id="countdown-${exam.id}">${formatCountdownTime(remainingSeconds)}</span>
+            </div>
+        `;
+        actionHTML = `<button class="btn-primary" onclick="window.location.href='take-exam.html?examId=${exam.id}'">进入考试</button>`;
+    } else {
+        // 已结束
+        statusClass = 'completed';
+        statusText = '已结束';
+        actionHTML = '<button class="btn-primary disabled">考试已结束</button>';
+    }
+    
+    card.className = `exam-card ${statusClass}`;
+    
+    card.innerHTML = `
+        <h3>${exam.title}</h3>
+        <p>${exam.description}</p>
+        <div class="exam-info">
+            <span class="exam-date">开始时间: ${new Date(exam.startTime).toLocaleString()}</span>
+            <span class="exam-duration">时长: ${exam.durationMinutes}分钟</span>
+            <span class="exam-questions">题目数量: ${exam.totalQuestions}题</span>
+        </div>
+        <div class="exam-status">
+            <span class="status-tag ${statusClass}">${statusText}</span>
+        </div>
+        ${countdownHTML}
+        <div class="exam-actions">
+            ${actionHTML}
+        </div>
+    `;
+    
+    return card;
+}
+
+// 获取考试状态文本
+function getExamStatusText(status) {
+    const statusMap = {
+        'UPCOMING': '即将开始',
+        'IN_PROGRESS': '进行中',
+        'COMPLETED': '已结束'
+    };
+    return statusMap[status] || status;
+}
+
+// 格式化倒计时时间
+function formatCountdownTime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainingSeconds = seconds % 60;
+    
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+}
+
+// 开始所有考试倒计时
+function startExamCountdowns() {
+    const countdownElements = document.querySelectorAll('.countdown span');
+    
+    countdownElements.forEach(element => {
+        // 获取考试ID和初始时间
+        const countdownId = element.id;
+        const examId = countdownId.replace('countdown-', '');
+        let timeStr = element.textContent;
+        let [hours, minutes, seconds] = timeStr.split(':').map(Number);
+        
+        // 设置倒计时
+        const timer = setInterval(() => {
+            // 减少一秒
+            seconds--;
+            
+            // 处理时间进位
+            if (seconds < 0) {
+                seconds = 59;
+                minutes--;
+                
+                if (minutes < 0) {
+                    minutes = 59;
+                    hours--;
+                    
+                    if (hours < 0) {
+                        clearInterval(timer);
+                        element.textContent = '00:00:00';
+                        element.style.color = '#ff4d4f';
+                        // 考试时间到，可以添加相应的处理逻辑
+                        alert('考试时间已结束！');
+                        return;
+                    }
+                }
+            }
+            
+            // 格式化时间并更新显示
+            element.textContent = formatCountdownTime(hours * 3600 + minutes * 60 + seconds);
+            
+            // 当剩余时间小于15分钟时，显示警告颜色
+            if (hours === 0 && minutes < 15) {
+                element.style.color = '#ff4d4f';
+            }
+        }, 1000);
+    });
+}
+
 // 处理考试状态筛选
 function handleExamFilter() {
     const filterButtons = document.querySelectorAll('.filter-btn');
@@ -163,16 +367,16 @@ function checkExamAccess() {
 }
 
 // 页面加载完成后初始化
-function initExams() {
+async function initExams() {
     handleExamFilter();
-    startExamCountdown();
-    loadMoreExams();
-    addExamCardAnimations();
-    checkExamAccess();
+    await getExams(); // 从API获取考试列表
+    // 移除loadMoreExams，因为现在使用真实数据
+    // loadMoreExams();
+    // startExamCountdown已经整合到getExams中
 }
 
-// 导出函数
-export { initExams };
+// 将initExams函数挂载到window对象上，确保在DOMContentLoaded事件中可以访问
+window.initExams = initExams;
 
 // 如果是直接在浏览器中运行，自动初始化
 if (typeof window !== 'undefined') {

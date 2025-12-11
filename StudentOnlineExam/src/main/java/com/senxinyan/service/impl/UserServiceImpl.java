@@ -6,12 +6,15 @@ import com.senxinyan.service.UserService;
 import com.senxinyan.dto.LoginRequest;
 import com.senxinyan.dto.RegisterRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
+@org.springframework.transaction.annotation.Transactional
 public class UserServiceImpl implements UserService {
 
     @Autowired
@@ -32,14 +35,16 @@ public class UserServiceImpl implements UserService {
             throw new RuntimeException("邮箱已被注册");
         }
 
-        // 验证学号是否已存在
-        if (existsByStudentId(request.getStudentId())) {
-            throw new RuntimeException("学号已被注册");
-        }
-
-        // 验证密码和确认密码是否一致
-        if (!request.getPassword().equals(request.getConfirmPassword())) {
-            throw new RuntimeException("两次输入的密码不一致");
+        // 根据角色验证不同的标识符字段
+        if (request.getRole() == User.Role.STUDENT) {
+            if (existsByStudentId(request.getStudentId())) {
+                throw new RuntimeException("学号已被注册");
+            }
+        } else {
+            // 教师角色验证工号
+            if (userRepository.existsByTeacherId(request.getTeacherId())) {
+                throw new RuntimeException("工号已被注册");
+            }
         }
 
         // 创建新用户
@@ -47,7 +52,9 @@ public class UserServiceImpl implements UserService {
         user.setUsername(request.getUsername());
         user.setPassword(encodePassword(request.getPassword()));
         user.setEmail(request.getEmail());
-        user.setStudentId(request.getStudentId());
+        user.setStudentId(request.getRole() == User.Role.STUDENT ? request.getStudentId() : null);
+        user.setTeacherId(request.getRole() == User.Role.TEACHER ? request.getTeacherId() : null);
+        user.setRole(request.getRole());
 
         // 保存用户
         return userRepository.save(user);
@@ -107,5 +114,25 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean verifyPassword(String rawPassword, String encodedPassword) {
         return passwordEncoder.matches(rawPassword, encodedPassword);
+    }
+
+    @Override
+    public Page<User> findByRole(User.Role role, Pageable pageable) {
+        return userRepository.findByRole(role, pageable);
+    }
+
+    @Override
+    public Page<User> findByRoleAndKeyword(User.Role role, String keyword, Pageable pageable) {
+        return userRepository.findByRoleAndUsernameContainingOrRoleAndEmailContainingOrRoleAndStudentIdContainingOrRoleAndTeacherIdContaining(
+                role, keyword,
+                role, keyword,
+                role, keyword,
+                role, keyword,
+                pageable);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        userRepository.deleteById(id);
     }
 }

@@ -1,8 +1,48 @@
 // 主JavaScript文件，处理通用功能
 
+// API基础URL
+const API_BASE_URL = 'http://localhost:8080/api'
+
+// 通用API调用函数
+async function apiRequest(endpoint, method = 'GET', data = null) {
+    const url = `${API_BASE_URL}${endpoint}`;
+    const options = {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+    };
+    
+    if (data) {
+        options.body = JSON.stringify(data);
+    }
+    
+    try {
+        const response = await fetch(url, options);
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.message || `请求失败: ${response.status}`);
+        }
+        
+        // 对于204 No Content响应，返回null
+        if (response.status === 204) {
+            return null;
+        }
+        
+        return await response.json();
+    } catch (error) {
+        console.error('API请求错误:', error);
+        showToast(`API请求失败: ${error.message}`, 'error');
+        throw error;
+    }
+}
+
 // 检查用户登录状态
 function checkLoginStatus() {
     const username = localStorage.getItem('username');
+    const userRole = localStorage.getItem('userRole');
     const userInfo = document.getElementById('user-info');
     const usernameElement = document.getElementById('username');
     const loginLink = document.getElementById('login-link');
@@ -20,10 +60,31 @@ function checkLoginStatus() {
             loginLink.textContent = '个人中心';
             loginLink.href = 'profile.html';
         }
+        
+        // 根据用户角色显示不同的导航链接
+        if (userRole === 'TEACHER') {
+            // 教师角色，添加教师管理后台链接
+            const teacherLink = document.getElementById('teacher-dashboard-link');
+            if (!teacherLink) {
+                const li = document.createElement('li');
+                li.innerHTML = '<a href="teacher-dashboard.html" id="teacher-dashboard-link">教师管理</a>';
+                navLinks.appendChild(li);
+            }
+        }
     } else {
         // 用户未登录
         if (userInfo) {
             userInfo.style.display = 'none';
+        }
+        if (loginLink) {
+            loginLink.textContent = '登录';
+            loginLink.href = 'login.html';
+        }
+        
+        // 移除教师管理链接
+        const teacherLink = document.getElementById('teacher-dashboard-link');
+        if (teacherLink) {
+            teacherLink.parentElement.remove();
         }
     }
 }
@@ -33,9 +94,15 @@ function handleLogout() {
     const logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', function() {
+            // 清除所有用户相关信息
             localStorage.removeItem('username');
             localStorage.removeItem('token');
-            alert('已成功登出');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('rememberMe');
+            localStorage.removeItem('savedUsername');
+            sessionStorage.removeItem('user');
+            
+            // 刷新页面，重新加载导航栏
             window.location.href = 'index.html';
         });
     }
@@ -161,11 +228,4 @@ function init() {
 // 页面加载完成后初始化
 window.addEventListener('DOMContentLoaded', init);
 
-// 导出函数供其他模块使用
-export { 
-    checkLoginStatus, 
-    handleLogout, 
-    validateEmail, 
-    validatePassword, 
-    showToast 
-};
+// 移除ES模块export语法，使函数在全局作用域可用

@@ -47,8 +47,19 @@
                         <input type="email" id="reg-email" name="email" required placeholder="请输入邮箱地址">
                     </div>
                     <div class="form-group">
+                        <label for="reg-role">角色</label>
+                        <select id="reg-role" name="role" required>
+                            <option value="STUDENT">学生</option>
+                            <option value="TEACHER">教师</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="student-id-group">
                         <label for="reg-student-id">学号</label>
                         <input type="text" id="reg-student-id" name="studentId" required placeholder="请输入学号">
+                    </div>
+                    <div class="form-group" id="teacher-id-group" style="display: none;">
+                        <label for="reg-teacher-id">工号</label>
+                        <input type="text" id="reg-teacher-id" name="teacherId" placeholder="请输入工号">
                     </div>
                     <div class="form-options">
                         <label class="checkbox-label">
@@ -94,6 +105,7 @@
         </div>
     </footer>
 
+    <script src="js/main.js"></script>
     <script src="js/auth.js"></script>
 </body>
 </html>

@@ -3,6 +3,9 @@ package com.senxinyan.service;
 import com.senxinyan.entity.User;
 import com.senxinyan.dto.LoginRequest;
 import com.senxinyan.dto.RegisterRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import java.util.Optional;
 
 public interface UserService {
@@ -35,4 +38,13 @@ public interface UserService {
     
     // 密码验证
     boolean verifyPassword(String rawPassword, String encodedPassword);
+    
+    // 根据角色查找用户
+    Page<User> findByRole(User.Role role, Pageable pageable);
+    
+    // 根据角色和关键词查找用户
+    Page<User> findByRoleAndKeyword(User.Role role, String keyword, Pageable pageable);
+    
+    // 删除用户
+    void deleteById(Long id);
 }

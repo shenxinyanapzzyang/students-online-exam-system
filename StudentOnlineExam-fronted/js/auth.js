@@ -1,11 +1,11 @@
 // 认证相关JavaScript
-import { validateEmail, validatePassword, showToast } from './main.js';
+// 移除ES模块语法，改为普通JavaScript语法
 
 // 处理登录表单提交
 function handleLoginForm() {
     const loginForm = document.getElementById('login-form');
     if (loginForm) {
-        loginForm.addEventListener('submit', function(e) {
+        loginForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             
             const username = document.getElementById('login-username').value.trim();
@@ -18,36 +18,51 @@ function handleLoginForm() {
                 return;
             }
             
-            // 模拟登录验证（实际项目中应该发送请求到服务器）
-            // 这里为了演示，使用简单的条件判断
-            if (username === 'admin' && password === 'admin123') {
-                // 保存用户信息
-                localStorage.setItem('username', username);
-                localStorage.setItem('token', 'mock-token-' + Date.now());
+            try {
+                // 调用后端登录API
+                const loginData = {
+                    username: username,
+                    password: password
+                };
                 
-                if (remember) {
-                    // 如果选择记住我，可以设置更长的过期时间
-                    localStorage.setItem('rememberMe', 'true');
-                }
+                // 使用apiRequest函数发送登录请求
+                const response = await apiRequest('/auth/login', 'POST', loginData);
                 
-                showToast('登录成功', 'success');
-                
-                // 延迟跳转，让用户看到成功提示
-                setTimeout(() => {
-                    window.location.href = 'exams.html';
-                }, 1500);
-            } else {
-                // 模拟其他可以登录的用户
-                if (username && password) {
+                if (response.success) {
                     localStorage.setItem('username', username);
-                    localStorage.setItem('token', 'mock-token-' + Date.now());
+                    // 后端使用session管理，这里可以存储token或其他标识
+                    localStorage.setItem('token', 'auth-token-' + Date.now());
+                    
+                    // 存储用户角色信息
+                    if (response.data && response.data.role) {
+                        localStorage.setItem('userRole', response.data.role);
+                        sessionStorage.setItem('user', JSON.stringify(response.data));
+                    }
+                    
+                    if (remember) {
+                        localStorage.setItem('rememberMe', 'true');
+                        localStorage.setItem('savedUsername', username);
+                    } else {
+                        localStorage.removeItem('savedUsername');
+                    }
+                    
                     showToast('登录成功', 'success');
+                    
+                    // 根据用户角色跳转到不同页面
                     setTimeout(() => {
-                        window.location.href = 'exams.html';
+                        const userRole = response.data && response.data.role;
+                        if (userRole === 'TEACHER') {
+                            window.location.href = 'teacher-dashboard.html';
+                        } else {
+                            window.location.href = 'exams.html';
+                        }
                     }, 1500);
                 } else {
-                    showToast('用户名或密码错误', 'error');
+                    showToast(response.message || '登录失败', 'error');
                 }
+            } catch (error) {
+                console.error('登录失败:', error);
+                showToast('登录失败，请稍后重试', 'error');
             }
         });
     }
@@ -57,7 +72,7 @@ function handleLoginForm() {
 function handleRegisterForm() {
     const registerForm = document.getElementById('register-form');
     if (registerForm) {
-        registerForm.addEventListener('submit', function(e) {
+        registerForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             
             const username = document.getElementById('reg-username').value.trim();
@@ -92,30 +107,56 @@ function handleRegisterForm() {
                 return;
             }
             
-            if (!studentId) {
-                showToast('请输入学号', 'error');
-                return;
+            // 获取角色选择
+            const role = document.getElementById('reg-role').value;
+            
+            // 根据角色验证不同的标识符字段
+            if (role === 'STUDENT') {
+                if (!studentId) {
+                    showToast('请输入学号', 'error');
+                    return;
+                }
+            } else {
+                // 教师角色验证工号
+                const teacherId = document.getElementById('reg-teacher-id').value;
+                if (!teacherId) {
+                    showToast('请输入工号', 'error');
+                    return;
+                }
             }
             
-            // 模拟注册（实际项目中应该发送请求到服务器）
-            // 这里只是简单地保存到localStorage
-            const userData = {
-                username: username,
-                email: email,
-                studentId: studentId,
-                registerTime: new Date().toISOString()
-            };
-            
-            // 保存用户数据
-            localStorage.setItem('userData', JSON.stringify(userData));
-            localStorage.setItem('username', username);
-            
-            showToast('注册成功，即将跳转到登录页面', 'success');
-            
-            // 延迟跳转
-            setTimeout(() => {
-                window.location.href = 'login.html';
-            }, 2000);
+            try {
+                // 获取工号
+                const teacherId = document.getElementById('reg-teacher-id').value;
+                
+                // 调用后端注册API
+                const registerData = {
+                    username: username,
+                    password: password,
+                    confirmPassword: confirmPassword,
+                    email: email,
+                    studentId: role === 'STUDENT' ? studentId : '',
+                    teacherId: role === 'TEACHER' ? teacherId : '',
+                    role: role
+                };
+                
+                // 使用apiRequest函数发送注册请求
+                const response = await apiRequest('/auth/register', 'POST', registerData);
+                
+                if (response.success) {
+                    showToast('注册成功，即将跳转到登录页面', 'success');
+                    
+                    // 延迟跳转
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    showToast(response.message || '注册失败', 'error');
+                }
+            } catch (error) {
+                console.error('注册失败:', error);
+                showToast('注册失败，请稍后重试', 'error');
+            }
         });
     }
 }
@@ -222,6 +263,45 @@ function handleForgotPassword() {
     }
 }
 
+// 处理角色选择逻辑
+function handleRoleSelection() {
+    const roleSelect = document.getElementById('reg-role');
+    
+    if (roleSelect) {
+        // 初始化时根据默认角色设置字段状态
+        updateIdentifierField(roleSelect.value);
+        
+        // 监听角色选择变化
+        roleSelect.addEventListener('change', function() {
+            updateIdentifierField(this.value);
+        });
+    }
+}
+
+// 更新标识符字段状态（学号/工号）
+function updateIdentifierField(role) {
+    const studentIdGroup = document.getElementById('student-id-group');
+    const studentIdInput = document.getElementById('reg-student-id');
+    const teacherIdGroup = document.getElementById('teacher-id-group');
+    const teacherIdInput = document.getElementById('reg-teacher-id');
+    
+    if (role === 'STUDENT') {
+        // 学生角色显示学号字段并设为必填，隐藏工号字段
+        studentIdGroup.style.display = 'block';
+        studentIdInput.required = true;
+        teacherIdGroup.style.display = 'none';
+        teacherIdInput.required = false;
+        teacherIdInput.value = '';
+    } else {
+        // 教师角色显示工号字段并设为必填，隐藏学号字段
+        studentIdGroup.style.display = 'none';
+        studentIdInput.required = false;
+        studentIdInput.value = '';
+        teacherIdGroup.style.display = 'block';
+        teacherIdInput.required = true;
+    }
+}
+
 // 页面加载完成后初始化
 function initAuth() {
     handleLoginForm();
@@ -229,12 +309,8 @@ function initAuth() {
     checkPasswordStrength();
     rememberUsername();
     handleForgotPassword();
+    handleRoleSelection();
 }
-
-// 导出函数
-export { initAuth };
 
 // 如果是直接在浏览器中运行，自动初始化
-if (typeof window !== 'undefined') {
-    window.addEventListener('DOMContentLoaded', initAuth);
-}
+window.addEventListener('DOMContentLoaded', initAuth);
