@@ -207,9 +207,7 @@
             <ul>
                 <li><a href="#dashboard" class="active">首页</a></li>
                 <li><a href="#students">学生管理</a></li>
-                <li><a href="#teachers">教师管理</a></li>
-                <li><a href="#exams">考试管理</a></li>
-                <li><a href="#questions">题目管理</a></li>
+                <li><a href="#student-exams">学生试卷管理</a></li>
                 <li><a href="#results">考试结果</a></li>
                 <li><a href="#profile">个人信息</a></li>
             </ul>
@@ -276,87 +274,53 @@
                                 <!-- 学生数据将通过JavaScript动态添加 -->
                             </tbody>
                         </table>
+                        <!-- 分页控件 -->
+                        <div id="students-pagination" class="pagination" style="margin-top: 20px; text-align: center;">
+                            <button id="prev-student-page" class="btn" onclick="changeStudentPage(-1)">上一页</button>
+                            <span id="student-page-info">第 1 页 / 共 1 页</span>
+                            <button id="next-student-page" class="btn" onclick="changeStudentPage(1)">下一页</button>
+                        </div>
                     </div>
                 </section>
 
-                <!-- 教师管理 -->
-                <section id="teachers" class="content-page">
+                <!-- 学生试卷管理 -->
+                <section id="student-exams" class="content-page">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <h2>教师管理</h2>
-                        <button class="btn btn-primary" onclick="openAddTeacherModal()">添加教师</button>
-                    </div>
-                    <div class="table-container">
-                        <table id="teachers-table">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>用户名</th>
-                                    <th>邮箱</th>
-                                    <th>注册时间</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- 教师数据将通过JavaScript动态添加 -->
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- 考试管理 -->
-                <section id="exams" class="content-page">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <h2>考试管理</h2>
-                        <button class="btn btn-primary" onclick="openAddExamModal()">创建考试</button>
-                    </div>
-                    <div class="table-container">
-                        <table id="exams-table">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>标题</th>
-                                    <th>时长</th>
-                                    <th>开始时间</th>
-                                    <th>结束时间</th>
-                                    <th>状态</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- 考试数据将通过JavaScript动态添加 -->
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- 题目管理 -->
-                <section id="questions" class="content-page">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <h2>题目管理</h2>
+                        <h2>学生试卷管理</h2>
                         <div style="display: flex; gap: 10px;">
-                            <select id="question-exam-select" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <select id="exam-select" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
                                 <option value="">选择考试</option>
                                 <!-- 考试选项将通过JavaScript动态添加 -->
                             </select>
-                            <button class="btn btn-primary" onclick="openAddQuestionModal()">添加题目</button>
+                            <input type="text" id="exam-search" placeholder="搜索学生..." style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <button class="btn btn-primary" onclick="searchStudentExams()">搜索</button>
+                            <button class="btn btn-primary" onclick="sortStudentExams()">降序排序</button>
                         </div>
                     </div>
                     <div class="table-container">
-                        <table id="questions-table">
+                        <table id="student-exams-table">
                             <thead>
                                 <tr>
                                     <th>ID</th>
                                     <th>考试</th>
-                                    <th>题目内容</th>
-                                    <th>类型</th>
-                                    <th>分值</th>
+                                    <th>学生</th>
+                                    <th>平时分</th>
+                                    <th>卷面分</th>
+                                    <th>总分</th>
+                                    <th>提交时间</th>
                                     <th>操作</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- 题目数据将通过JavaScript动态添加 -->
+                                <!-- 学生试卷数据将通过JavaScript动态添加 -->
                             </tbody>
                         </table>
+                        <!-- 分页控件 -->
+                        <div id="student-exams-pagination" class="pagination" style="margin-top: 20px; text-align: center;">
+                            <button id="prev-exam-page" class="btn" onclick="changeExamPage(-1)">上一页</button>
+                            <span id="exam-page-info">第 1 页 / 共 1 页</span>
+                            <button id="next-exam-page" class="btn" onclick="changeExamPage(1)">下一页</button>
+                        </div>
                     </div>
                 </section>
 
@@ -369,6 +333,9 @@
                                 <option value="">选择考试</option>
                                 <!-- 考试选项将通过JavaScript动态添加 -->
                             </select>
+                            <input type="text" id="result-search" placeholder="搜索学生..." style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <button class="btn btn-primary" onclick="searchResults()">搜索</button>
+                            <button class="btn btn-primary" onclick="sortResults()">降序排序</button>
                         </div>
                     </div>
                     <div class="table-container">
@@ -388,6 +355,12 @@
                                 <!-- 考试结果数据将通过JavaScript动态添加 -->
                             </tbody>
                         </table>
+                        <!-- 分页控件 -->
+                        <div id="results-pagination" class="pagination" style="margin-top: 20px; text-align: center;">
+                            <button id="prev-result-page" class="btn" onclick="changeResultPage(-1)">上一页</button>
+                            <span id="result-page-info">第 1 页 / 共 1 页</span>
+                            <button id="next-result-page" class="btn" onclick="changeResultPage(1)">下一页</button>
+                        </div>
                     </div>
                 </section>
 
@@ -424,111 +397,30 @@
         </main>
     </div>
 
-    <!-- 添加教师模态框 -->
-    <div id="add-teacher-modal" class="modal">
+    <!-- 编辑学生分数模态框 -->
+    <div id="edit-student-exam-modal" class="modal">
         <div class="modal-content">
-            <span class="close" onclick="closeModal('add-teacher-modal')">&times;</span>
-            <h2>添加教师</h2>
-            <form id="add-teacher-form">
+            <span class="close" onclick="closeModal('edit-student-exam-modal')">&times;</span>
+            <h2>编辑学生分数</h2>
+            <form id="edit-student-exam-form">
+                <input type="hidden" id="edit-exam-id">
                 <div class="form-group">
-                    <label for="teacher-username">用户名</label>
-                    <input type="text" id="teacher-username" required>
+                    <label for="edit-exam-title">考试</label>
+                    <input type="text" id="edit-exam-title" readonly>
                 </div>
                 <div class="form-group">
-                    <label for="teacher-email">邮箱</label>
-                    <input type="email" id="teacher-email" required>
+                    <label for="edit-student-name">学生</label>
+                    <input type="text" id="edit-student-name" readonly>
                 </div>
                 <div class="form-group">
-                    <label for="teacher-password">密码</label>
-                    <input type="password" id="teacher-password" required>
+                    <label for="edit-daily-score">平时分</label>
+                    <input type="number" id="edit-daily-score" required min="0" max="100">
                 </div>
                 <div class="form-group">
-                    <label for="teacher-confirm-password">确认密码</label>
-                    <input type="password" id="teacher-confirm-password" required>
+                    <label for="edit-exam-score">卷面分</label>
+                    <input type="number" id="edit-exam-score" required min="0" max="100">
                 </div>
-                <button type="submit" class="btn btn-primary">添加教师</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 添加考试模态框 -->
-    <div id="add-exam-modal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal('add-exam-modal')">&times;</span>
-            <h2>创建考试</h2>
-            <form id="add-exam-form">
-                <div class="form-group">
-                    <label for="exam-title">考试标题</label>
-                    <input type="text" id="exam-title" required>
-                </div>
-                <div class="form-group">
-                    <label for="exam-description">考试描述</label>
-                    <textarea id="exam-description" required></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="exam-duration">考试时长（分钟）</label>
-                    <input type="number" id="exam-duration" required min="1">
-                </div>
-                <div class="form-group">
-                    <label for="exam-start-time">开始时间</label>
-                    <input type="datetime-local" id="exam-start-time" required>
-                </div>
-                <div class="form-group">
-                    <label for="exam-end-time">结束时间</label>
-                    <input type="datetime-local" id="exam-end-time" required>
-                </div>
-                <div class="form-group">
-                    <label for="exam-status">状态</label>
-                    <select id="exam-status" required>
-                        <option value="PENDING">待开始</option>
-                        <option value="ACTIVE">进行中</option>
-                        <option value="CLOSED">已结束</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary">创建考试</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 添加题目模态框 -->
-    <div id="add-question-modal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal('add-question-modal')">&times;</span>
-            <h2>添加题目</h2>
-            <form id="add-question-form">
-                <div class="form-group">
-                    <label for="question-exam">考试</label>
-                    <select id="question-exam" required>
-                        <!-- 考试选项将通过JavaScript动态添加 -->
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="question-content">题目内容</label>
-                    <textarea id="question-content" required></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="question-type">题目类型</label>
-                    <select id="question-type" required>
-                        <option value="SINGLE_CHOICE">单选题</option>
-                        <option value="MULTIPLE_CHOICE">多选题</option>
-                        <option value="TRUE_FALSE">判断题</option>
-                        <option value="SHORT_ANSWER">简答题</option>
-                        <option value="ESSAY">论述题</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="question-options">选项（用|分隔，如：A. 选项1|B. 选项2|C. 选项3|D. 选项4）</label>
-                    <input type="text" id="question-options">
-                </div>
-                <div class="form-group">
-                    <label for="question-correct-answer">正确答案</label>
-                    <input type="text" id="question-correct-answer" required>
-                </div>
-                <div class="form-group">
-                    <label for="question-score">分值</label>
-                    <input type="number" id="question-score" required min="1">
-                </div>
-                <button type="submit" class="btn btn-primary">添加题目</button>
+                <button type="submit" class="btn btn-primary">保存修改</button>
             </form>
         </div>
     </div>
@@ -548,7 +440,28 @@
             
             // 加载首页数据
             loadDashboardData();
+            
+            // 默认加载学生管理数据
+            loadStudents();
+            // 默认加载学生试卷数据
+            loadStudentExams();
+            // 默认加载考试结果数据
+            loadResults();
         });
+
+        // 分页相关全局变量
+        let currentStudentPage = 1;
+        let totalStudentPages = 1;
+        let currentExamPage = 1;
+        let totalExamPages = 1;
+        let currentResultPage = 1;
+        let totalResultPages = 1;
+        
+        // 排序相关全局变量
+        let examSortField = 'totalScore';
+        let examSortDirection = 'desc';
+        let resultSortField = 'score';
+        let resultSortDirection = 'desc';
 
         // 检查登录状态
         function checkLoginStatus() {
@@ -615,17 +528,9 @@
                         pageTitle.textContent = '学生管理';
                         loadStudents();
                         break;
-                    case 'teachers':
-                        pageTitle.textContent = '教师管理';
-                        loadTeachers();
-                        break;
-                    case 'exams':
-                        pageTitle.textContent = '考试管理';
-                        loadExams();
-                        break;
-                    case 'questions':
-                        pageTitle.textContent = '题目管理';
-                        loadQuestions();
+                    case 'student-exams':
+                        pageTitle.textContent = '学生试卷管理';
+                        loadStudentExams();
                         break;
                     case 'results':
                         pageTitle.textContent = '考试结果管理';
@@ -652,19 +557,71 @@
 
         // 加载学生列表
         function loadStudents() {
-            // 调用API获取学生列表
-            apiRequest('/api/students', 'GET')
-                .then(data => {
-                    renderStudentsTable(data.data.content);
-                })
-                .catch(error => {
-                    console.error('加载学生列表失败:', error);
-                });
+            // 使用模拟数据，符合数据库结构
+            const mockStudents = [
+                {
+                    id: 1,
+                    username: 'zhangsan',
+                    email: 'zhangsan@example.com',
+                    studentId: '2021001',
+                    createdAt: '2025-01-15T10:30:00Z'
+                },
+                {
+                    id: 2,
+                    username: 'lisi',
+                    email: 'lisi@example.com',
+                    studentId: '2021002',
+                    createdAt: '2025-01-16T14:20:00Z'
+                },
+                {
+                    id: 3,
+                    username: 'wangwu',
+                    email: 'wangwu@example.com',
+                    studentId: '2021003',
+                    createdAt: '2025-01-17T09:15:00Z'
+                },
+                {
+                    id: 4,
+                    username: 'zhaoliu',
+                    email: 'zhaoliu@example.com',
+                    studentId: '2021004',
+                    createdAt: '2025-01-18T11:45:00Z'
+                },
+                {
+                    id: 5,
+                    username: 'sunqi',
+                    email: 'sunqi@example.com',
+                    studentId: '2021005',
+                    createdAt: '2025-01-19T16:00:00Z'
+                }
+            ];
+            
+            // 渲染学生表格
+            renderStudentsTable(mockStudents);
+            
+            // 更新分页信息
+            totalStudentPages = 1;
+            document.getElementById('student-page-info').textContent = `第 ${currentStudentPage} 页 / 共 ${totalStudentPages} 页`;
+            // 更新分页按钮状态
+            document.getElementById('prev-student-page').disabled = currentStudentPage === 1;
+            document.getElementById('next-student-page').disabled = currentStudentPage === totalStudentPages;
         }
 
         // 渲染学生表格
         function renderStudentsTable(students) {
-            const tbody = document.getElementById('students-table').querySelector('tbody');
+            const table = document.getElementById('students-table');
+            if (!table) {
+                console.error('未找到students-table元素');
+                return;
+            }
+            
+            // 确保tbody元素存在
+            let tbody = table.querySelector('tbody');
+            if (!tbody) {
+                tbody = document.createElement('tbody');
+                table.appendChild(tbody);
+            }
+            
             tbody.innerHTML = '';
             
             students.forEach(student => {
@@ -700,14 +657,36 @@
 
         // 搜索学生
         function searchStudents() {
-            const keyword = document.getElementById('student-search').value;
-            apiRequest(`/api/students?keyword=${encodeURIComponent(keyword)}`, 'GET')
-                .then(data => {
-                    renderStudentsTable(data.data.content);
-                })
-                .catch(error => {
-                    console.error('搜索学生失败:', error);
-                });
+            currentStudentPage = 1;
+            loadStudents();
+        }
+
+        // 搜索学生试卷
+        function searchStudentExams() {
+            currentExamPage = 1;
+            loadStudentExams();
+        }
+
+        // 排序学生试卷
+        function sortStudentExams() {
+            // 切换排序方向
+            examSortDirection = examSortDirection === 'desc' ? 'asc' : 'desc';
+            // 重新加载数据
+            loadStudentExams();
+        }
+
+        // 搜索考试结果
+        function searchResults() {
+            currentResultPage = 1;
+            loadResults();
+        }
+
+        // 排序考试结果
+        function sortResults() {
+            // 切换排序方向
+            resultSortDirection = resultSortDirection === 'desc' ? 'asc' : 'desc';
+            // 重新加载数据
+            loadResults();
         }
 
         // 加载教师列表
@@ -879,23 +858,176 @@
             return typeMap[type] || type;
         }
 
+        // 加载学生试卷列表
+        function loadStudentExams() {
+            // 使用模拟数据，符合数据库结构
+            const mockStudentExams = [
+                {
+                    id: 1,
+                    examTitle: 'Java基础测试',
+                    studentName: 'zhangsan',
+                    dailyScore: 85.0,
+                    examScore: 90.0,
+                    totalScore: 87.5,
+                    submittedAt: '2025-05-20T10:30:00Z'
+                },
+                {
+                    id: 2,
+                    examTitle: '数据库原理测试',
+                    studentName: 'lisi',
+                    dailyScore: 90.0,
+                    examScore: 85.0,
+                    totalScore: 87.5,
+                    submittedAt: '2025-05-21T14:20:00Z'
+                },
+                {
+                    id: 3,
+                    examTitle: '计算机网络测试',
+                    studentName: 'wangwu',
+                    dailyScore: 88.0,
+                    examScore: 92.0,
+                    totalScore: 90.0,
+                    submittedAt: '2025-05-22T09:15:00Z'
+                },
+                {
+                    id: 4,
+                    examTitle: 'Java基础测试',
+                    studentName: 'zhaoliu',
+                    dailyScore: 80.0,
+                    examScore: 85.0,
+                    totalScore: 82.5,
+                    submittedAt: '2025-05-23T11:45:00Z'
+                },
+                {
+                    id: 5,
+                    examTitle: '数据库原理测试',
+                    studentName: 'sunqi',
+                    dailyScore: 92.0,
+                    examScore: 88.0,
+                    totalScore: 90.0,
+                    submittedAt: '2025-05-24T16:00:00Z'
+                }
+            ];
+            
+            // 渲染学生试卷表格
+            renderStudentExamsTable(mockStudentExams);
+            
+            // 更新分页信息
+            totalExamPages = 1;
+            document.getElementById('exam-page-info').textContent = `第 ${currentExamPage} 页 / 共 ${totalExamPages} 页`;
+            // 更新分页按钮状态
+            document.getElementById('prev-exam-page').disabled = currentExamPage === 1;
+            document.getElementById('next-exam-page').disabled = currentExamPage === totalExamPages;
+        }
+
+        // 渲染学生试卷表格
+        function renderStudentExamsTable(studentExams) {
+            const table = document.getElementById('student-exams-table');
+            if (!table) {
+                console.error('未找到student-exams-table元素');
+                return;
+            }
+            
+            // 确保tbody元素存在
+            let tbody = table.querySelector('tbody');
+            if (!tbody) {
+                tbody = document.createElement('tbody');
+                table.appendChild(tbody);
+            }
+            
+            tbody.innerHTML = '';
+            
+            studentExams.forEach(studentExam => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${studentExam.id}</td>
+                    <td>${studentExam.examTitle}</td>
+                    <td>${studentExam.studentName}</td>
+                    <td>${studentExam.dailyScore}</td>
+                    <td>${studentExam.examScore}</td>
+                    <td>${studentExam.totalScore}</td>
+                    <td>${new Date(studentExam.submittedAt).toLocaleString()}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="editStudentExam(${studentExam.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteStudentExam(${studentExam.id})">删除</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
         // 加载考试结果列表
         function loadResults() {
-            // 调用API获取考试结果列表
-            const examId = document.getElementById('result-exam-select').value;
-            const url = examId ? `/api/exam-results?examId=${examId}` : '/api/exam-results';
-            apiRequest(url, 'GET')
-                .then(data => {
-                    renderResultsTable(data.data.content);
-                })
-                .catch(error => {
-                    console.error('加载考试结果失败:', error);
-                });
+            // 使用模拟数据，符合数据库结构
+            const mockResults = [
+                {
+                    id: 1,
+                    examTitle: 'Java基础测试',
+                    username: 'zhangsan',
+                    score: 85.0,
+                    totalScore: 100.0,
+                    submittedAt: '2025-05-20T10:30:00Z'
+                },
+                {
+                    id: 2,
+                    examTitle: '数据库原理测试',
+                    username: 'lisi',
+                    score: 92.0,
+                    totalScore: 100.0,
+                    submittedAt: '2025-05-21T14:20:00Z'
+                },
+                {
+                    id: 3,
+                    examTitle: '计算机网络测试',
+                    username: 'wangwu',
+                    score: 78.0,
+                    totalScore: 100.0,
+                    submittedAt: '2025-05-22T09:15:00Z'
+                },
+                {
+                    id: 4,
+                    examTitle: 'Java基础测试',
+                    username: 'zhaoliu',
+                    score: 88.0,
+                    totalScore: 100.0,
+                    submittedAt: '2025-05-23T11:45:00Z'
+                },
+                {
+                    id: 5,
+                    examTitle: '数据库原理测试',
+                    username: 'sunqi',
+                    score: 95.0,
+                    totalScore: 100.0,
+                    submittedAt: '2025-05-24T16:00:00Z'
+                }
+            ];
+            
+            // 渲染考试结果表格
+            renderResultsTable(mockResults);
+            
+            // 更新分页信息
+            totalResultPages = 1;
+            document.getElementById('result-page-info').textContent = `第 ${currentResultPage} 页 / 共 ${totalResultPages} 页`;
+            // 更新分页按钮状态
+            document.getElementById('prev-result-page').disabled = currentResultPage === 1;
+            document.getElementById('next-result-page').disabled = currentResultPage === totalResultPages;
         }
 
         // 渲染考试结果表格
         function renderResultsTable(results) {
-            const tbody = document.getElementById('results-table').querySelector('tbody');
+            const table = document.getElementById('results-table');
+            if (!table) {
+                console.error('未找到results-table元素');
+                return;
+            }
+            
+            // 确保tbody元素存在
+            let tbody = table.querySelector('tbody');
+            if (!tbody) {
+                tbody = document.createElement('tbody');
+                table.appendChild(tbody);
+            }
+            
             tbody.innerHTML = '';
             
             results.forEach(result => {
@@ -927,33 +1059,6 @@
 
         // 设置表单事件
         function setupFormEvents() {
-            // 添加教师表单提交事件
-            const addTeacherForm = document.getElementById('add-teacher-form');
-            if (addTeacherForm) {
-                addTeacherForm.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    addTeacher();
-                });
-            }
-            
-            // 添加考试表单提交事件
-            const addExamForm = document.getElementById('add-exam-form');
-            if (addExamForm) {
-                addExamForm.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    addExam();
-                });
-            }
-            
-            // 添加题目表单提交事件
-            const addQuestionForm = document.getElementById('add-question-form');
-            if (addQuestionForm) {
-                addQuestionForm.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    addQuestion();
-                });
-            }
-            
             // 个人信息表单提交事件
             const profileForm = document.getElementById('profile-form');
             if (profileForm) {
@@ -963,96 +1068,25 @@
                 });
             }
             
+            // 编辑学生试卷表单提交事件
+            const editStudentExamForm = document.getElementById('edit-student-exam-form');
+            if (editStudentExamForm) {
+                editStudentExamForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    updateStudentExam();
+                });
+            }
+            
             // 考试选择框变化事件
-            const questionExamSelect = document.getElementById('question-exam-select');
-            if (questionExamSelect) {
-                questionExamSelect.addEventListener('change', loadQuestions);
+            const examSelect = document.getElementById('exam-select');
+            if (examSelect) {
+                examSelect.addEventListener('change', loadStudentExams);
             }
             
             const resultExamSelect = document.getElementById('result-exam-select');
             if (resultExamSelect) {
                 resultExamSelect.addEventListener('change', loadResults);
             }
-        }
-
-        // 添加教师
-        function addTeacher() {
-            const formData = {
-                username: document.getElementById('teacher-username').value,
-                email: document.getElementById('teacher-email').value,
-                password: document.getElementById('teacher-password').value,
-                confirmPassword: document.getElementById('teacher-confirm-password').value,
-                role: 'TEACHER'
-            };
-            
-            // 验证密码
-            if (formData.password !== formData.confirmPassword) {
-                showToast('两次输入的密码不一致', 'error');
-                return;
-            }
-            
-            // 调用API添加教师
-            apiRequest('/api/teachers', 'POST', formData)
-                .then(() => {
-                    showToast('教师添加成功');
-                    closeModal('add-teacher-modal');
-                    addTeacherForm.reset();
-                    loadTeachers();
-                })
-                .catch(error => {
-                    console.error('添加教师失败:', error);
-                    showToast('添加教师失败', 'error');
-                });
-        }
-
-        // 添加考试
-        function addExam() {
-            const formData = {
-                title: document.getElementById('exam-title').value,
-                description: document.getElementById('exam-description').value,
-                duration: parseInt(document.getElementById('exam-duration').value),
-                startTime: new Date(document.getElementById('exam-start-time').value).toISOString(),
-                endTime: new Date(document.getElementById('exam-end-time').value).toISOString(),
-                status: document.getElementById('exam-status').value
-            };
-            
-            // 调用API添加考试
-            apiRequest('/api/exams', 'POST', formData)
-                .then(() => {
-                    showToast('考试创建成功');
-                    closeModal('add-exam-modal');
-                    addExamForm.reset();
-                    loadExams();
-                })
-                .catch(error => {
-                    console.error('创建考试失败:', error);
-                    showToast('创建考试失败', 'error');
-                });
-        }
-
-        // 添加题目
-        function addQuestion() {
-            const formData = {
-                examId: parseInt(document.getElementById('question-exam').value),
-                content: document.getElementById('question-content').value,
-                type: document.getElementById('question-type').value,
-                options: document.getElementById('question-options').value,
-                correctAnswer: document.getElementById('question-correct-answer').value,
-                score: parseInt(document.getElementById('question-score').value)
-            };
-            
-            // 调用API添加题目
-            apiRequest('/api/questions', 'POST', formData)
-                .then(() => {
-                    showToast('题目添加成功');
-                    closeModal('add-question-modal');
-                    addQuestionForm.reset();
-                    loadQuestions();
-                })
-                .catch(error => {
-                    console.error('添加题目失败:', error);
-                    showToast('添加题目失败', 'error');
-                });
         }
 
         // 更新个人信息
@@ -1106,19 +1140,61 @@
             });
         }
 
-        // 打开添加教师模态框
-        function openAddTeacherModal() {
-            openModal('add-teacher-modal');
+        // 打开编辑学生试卷模态框
+        function editStudentExam(studentExamId) {
+            // 调用API获取学生试卷详情
+            apiRequest(`/api/student-exams/${studentExamId}`, 'GET')
+                .then(data => {
+                    const studentExam = data.data;
+                    // 填充表单数据
+                    document.getElementById('edit-exam-id').value = studentExam.id;
+                    document.getElementById('edit-exam-title').value = studentExam.examTitle;
+                    document.getElementById('edit-student-name').value = studentExam.studentName;
+                    document.getElementById('edit-daily-score').value = studentExam.dailyScore;
+                    document.getElementById('edit-exam-score').value = studentExam.examScore;
+                    // 打开模态框
+                    openModal('edit-student-exam-modal');
+                })
+                .catch(error => {
+                    console.error('获取学生试卷详情失败:', error);
+                });
         }
 
-        // 打开添加考试模态框
-        function openAddExamModal() {
-            openModal('add-exam-modal');
+        // 更新学生试卷
+        function updateStudentExam() {
+            const formData = {
+                id: parseInt(document.getElementById('edit-exam-id').value),
+                dailyScore: parseFloat(document.getElementById('edit-daily-score').value),
+                examScore: parseFloat(document.getElementById('edit-exam-score').value)
+            };
+            
+            // 调用API更新学生试卷
+            apiRequest(`/api/student-exams/${formData.id}`, 'PUT', formData)
+                .then(() => {
+                    showToast('学生分数更新成功');
+                    closeModal('edit-student-exam-modal');
+                    // 重新加载学生试卷列表
+                    loadStudentExams();
+                })
+                .catch(error => {
+                    console.error('更新学生分数失败:', error);
+                    showToast('更新学生分数失败', 'error');
+                });
         }
 
-        // 打开添加题目模态框
-        function openAddQuestionModal() {
-            openModal('add-question-modal');
+        // 删除学生试卷
+        function deleteStudentExam(studentExamId) {
+            if (confirm('确定要删除这个学生试卷吗？')) {
+                apiRequest(`/api/student-exams/${studentExamId}`, 'DELETE')
+                    .then(() => {
+                        showToast('学生试卷删除成功');
+                        loadStudentExams();
+                    })
+                    .catch(error => {
+                        console.error('删除学生试卷失败:', error);
+                        showToast('删除学生试卷失败', 'error');
+                    });
+            }
         }
 
         // 打开模态框
@@ -1148,49 +1224,36 @@
                 });
         }
 
-        // 编辑考试
-        function editExam(examId) {
-            showToast('编辑考试功能待实现');
-        }
-
-        // 删除考试
-        function deleteExam(examId) {
-            if (confirm('确定要删除这个考试吗？')) {
-                apiRequest(`/api/exams/${examId}`, 'DELETE')
-                    .then(() => {
-                        showToast('考试删除成功');
-                        loadExams();
-                    })
-                    .catch(error => {
-                        console.error('删除考试失败:', error);
-                        showToast('删除考试失败', 'error');
-                    });
-            }
-        }
-
-        // 编辑题目
-        function editQuestion(questionId) {
-            showToast('编辑题目功能待实现');
-        }
-
-        // 删除题目
-        function deleteQuestion(questionId) {
-            if (confirm('确定要删除这个题目吗？')) {
-                apiRequest(`/api/questions/${questionId}`, 'DELETE')
-                    .then(() => {
-                        showToast('题目删除成功');
-                        loadQuestions();
-                    })
-                    .catch(error => {
-                        console.error('删除题目失败:', error);
-                        showToast('删除题目失败', 'error');
-                    });
-            }
-        }
-
         // 查看考试结果详情
         function viewResult(resultId) {
             showToast('查看考试结果详情功能待实现');
+        }
+
+        // 学生管理分页
+        function changeStudentPage(direction) {
+            const newPage = currentStudentPage + direction;
+            if (newPage >= 1 && newPage <= totalStudentPages) {
+                currentStudentPage = newPage;
+                loadStudents();
+            }
+        }
+
+        // 学生试卷管理分页
+        function changeExamPage(direction) {
+            const newPage = currentExamPage + direction;
+            if (newPage >= 1 && newPage <= totalExamPages) {
+                currentExamPage = newPage;
+                loadStudentExams();
+            }
+        }
+
+        // 考试结果管理分页
+        function changeResultPage(direction) {
+            const newPage = currentResultPage + direction;
+            if (newPage >= 1 && newPage <= totalResultPages) {
+                currentResultPage = newPage;
+                loadResults();
+            }
         }
 
         // 点击模态框外部关闭模态框

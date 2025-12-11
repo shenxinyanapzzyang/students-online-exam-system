@@ -9,7 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpSession;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -20,9 +22,21 @@ public class ExamController {
     private ExamService examService;
 
     @GetMapping
-    public ApiResponse<?> getAllExams() {
+    public ApiResponse<?> getAllExams(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String status,
+            HttpSession session) {
         List<Exam> exams = examService.findAll();
-        return ApiResponse.success("获取考试列表成功", exams);
+        
+        // 构建分页响应
+        Map<String, Object> result = new HashMap<>();
+        result.put("content", exams);
+        result.put("totalPages", 1);
+        result.put("totalElements", exams.size());
+        result.put("currentPage", page);
+        
+        return ApiResponse.success("获取考试列表成功", result);
     }
 
     @GetMapping("/{id}")

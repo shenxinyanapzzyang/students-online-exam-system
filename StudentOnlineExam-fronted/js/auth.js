@@ -46,6 +46,11 @@ function handleLoginForm() {
                         localStorage.removeItem('savedUsername');
                     }
                     
+                    // 将用户信息存储到sessionStorage
+                    sessionStorage.setItem('user', JSON.stringify(response.data));
+                    localStorage.setItem('username', response.data.username);
+                    localStorage.setItem('token', 'auth-token-' + Date.now());
+                    
                     showToast('登录成功', 'success');
                     
                     // 根据用户角色跳转到不同页面

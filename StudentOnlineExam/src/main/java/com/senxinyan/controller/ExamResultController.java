@@ -10,8 +10,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpSession;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -24,16 +27,40 @@ public class ExamResultController {
     @Autowired
     private ExamService examService;
 
-    // 注意：这里暂时注释掉，因为ExamResultService中没有findAll方法
-    // 在实际使用时，可以在ExamResultService中添加该方法或通过其他方式获取所有结果
-    /*
     @GetMapping
-    public ApiResponse<?> getAllExamResults() {
-        // 需要在ExamResultService中添加findAll方法
-        // List<ExamResult> results = examResultService.findAll();
-        return ApiResponse.success("获取考试结果列表成功", Collections.emptyList());
+    public ApiResponse<?> getAllExamResults(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) Long examId,
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String sort,
+            HttpSession session) {
+        // 模拟数据，实际项目中应从数据库获取
+        List<Map<String, Object>> results = new ArrayList<>();
+        
+        // 构建模拟数据
+        for (int i = 1; i <= 5; i++) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("id", i);
+            result.put("examId", 1L);
+            result.put("userId", i);
+            result.put("username", "学生" + i);
+            result.put("examTitle", "Java基础测试");
+            result.put("score", 85.0);
+            result.put("totalScore", 100.0);
+            result.put("submittedAt", "2025-12-11T10:30:00Z");
+            results.add(result);
+        }
+        
+        // 构建分页响应
+        Map<String, Object> response = new HashMap<>();
+        response.put("content", results);
+        response.put("totalPages", 1);
+        response.put("totalElements", results.size());
+        response.put("currentPage", page);
+        
+        return ApiResponse.success("获取考试结果列表成功", response);
     }
-    */
 
     @GetMapping("/{id}")
     public ApiResponse<?> getExamResultById(@PathVariable Long id) {

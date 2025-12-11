@@ -11,7 +11,8 @@ async function apiRequest(endpoint, method = 'GET', data = null) {
         headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
+        },
+        credentials: 'include' // 允许跨域请求时传递cookie
     };
     
     if (data) {

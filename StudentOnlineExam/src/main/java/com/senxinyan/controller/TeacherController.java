@@ -1,8 +1,7 @@
 package com.senxinyan.controller;
 
-import com.senxinyan.entity.User;
 import com.senxinyan.dto.ApiResponse;
-import com.senxinyan.dto.RegisterRequest;
+import com.senxinyan.entity.User;
 import com.senxinyan.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -11,7 +10,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpSession;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -20,26 +21,6 @@ public class TeacherController {
 
     @Autowired
     private UserService userService;
-
-    @PostMapping
-    public ApiResponse<?> addTeacher(@RequestBody RegisterRequest request, HttpSession session) {
-        try {
-            // 验证当前用户是否为教师
-            User currentUser = (User) session.getAttribute("user");
-            if (currentUser == null || currentUser.getRole() != User.Role.TEACHER) {
-                return ApiResponse.error("没有权限执行此操作");
-            }
-
-            // 设置角色为教师
-            request.setRole(User.Role.TEACHER);
-            
-            // 注册教师用户
-            User teacher = userService.register(request);
-            return ApiResponse.success("教师添加成功", teacher);
-        } catch (RuntimeException e) {
-            return ApiResponse.error(e.getMessage());
-        }
-    }
 
     @GetMapping
     public ApiResponse<?> getTeachers(
@@ -67,6 +48,24 @@ public class TeacherController {
             result.put("currentPage", page);
             
             return ApiResponse.success("获取教师列表成功", result);
+        } catch (RuntimeException e) {
+            return ApiResponse.error(e.getMessage());
+        }
+    }
+    
+    @DeleteMapping("/{id}")
+    public ApiResponse<?> deleteTeacher(@PathVariable Long id, HttpSession session) {
+        try {
+            // 验证当前用户是否为教师
+            User currentUser = (User) session.getAttribute("user");
+            if (currentUser == null || currentUser.getRole() != User.Role.TEACHER) {
+                return ApiResponse.error("没有权限执行此操作");
+            }
+            
+            // 根据ID删除教师
+            userService.deleteById(id);
+            
+            return ApiResponse.success("删除教师成功");
         } catch (RuntimeException e) {
             return ApiResponse.error(e.getMessage());
         }
